@@ -159,19 +159,24 @@ PENDING → FUNDED → SUBMITTED → RELEASED
 ### Public Verification
 | Method | Path | Access | Notes |
 | :-- | :-- | :-- | :-- |
-| `GET` | `/api/verify/:verificationId` | Public | Returns verification metadata including expected SHA-256 `fileHash`. **Privacy rule:** never return name, mobile, or money amount. |
+| `GET` | `/api/verify/:verificationId` | Public | Returns `{ recordFound: true, verificationId, contractNumber, contractStatus, version, contentHash, fileHash, issuedAt }` on `200`, or HTTP `404 NOT_FOUND` when missing. **Privacy rule:** never return name, mobile, email, or money amount. |
 
 ### Admin
 | Method | Path | Access | Notes |
 | :-- | :-- | :-- | :-- |
-| `GET` | `/api/admin/overview` | `ADMIN` | Dashboard KPIs & summary |
+| `GET` | `/api/admin/overview` | `ADMIN` | Returns `{ demoMode, counts: { totalUsers, totalContracts, activeContracts, completedContracts, overdueMilestones, totalTransactions, totalAuditLogs } }` (fetch transactions/logs/health separately below) |
 | `GET` | `/api/admin/users` | `ADMIN` | User list |
 | `GET` | `/api/admin/contracts` | `ADMIN` | All contracts |
-| `GET` | `/api/admin/transactions` | `ADMIN` | All ledger transactions |
-| `GET` | `/api/admin/audit-logs` | `ADMIN` | Append-only audit log entries |
-| `GET` | `/api/admin/services-health` | `ADMIN` | Health status of backend, `pdf-service`, `reminder-service` |
+| `GET` | `/api/admin/transactions` | `ADMIN` | Returns `{ transactions: [...] }` |
+| `GET` | `/api/admin/audit-logs` | `ADMIN` | Returns `{ auditLogs: [...] }` (append-only) |
+| `GET` | `/api/admin/services-health` | `ADMIN` | Returns `{ backend, database, pdfService, reminderService }` |
 | `PATCH` | `/api/admin/users/:id/status` | `ADMIN` | Activate/deactivate user (destructive actions disabled in `DEMO_MODE`) |
 | `POST` | `/api/admin/reminders/run-now` | `ADMIN` | Manually trigger reminder job |
+
+### Confirmed Backend Defaults & Wrapper Shapes (synced with `smartchukti-backend`)
+- Backend default `PORT` is `4000`; login rate limiter is `20` attempts / `15 min`.
+- `POST /api/contracts/:id/sign` — request `{ data }` (max 200 chars), response `{ contract, contentHash, fullySigned }`.
+- `POST /api/milestones/:id/revision` — request `{ note }`, response `{ milestone }`.
 
 ### Internal / Service Endpoints (Reference Only — Do NOT call from frontend)
 | Method | Path | Service |

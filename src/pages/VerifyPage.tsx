@@ -124,7 +124,7 @@ export function VerifyPage() {
 
   const isRealHash = Boolean(record?.fileHash && /^[a-f0-9]{64}$/i.test(record.fileHash));
   const hashMatches =
-    Boolean(record?.found && isRealHash && computedHash) &&
+    Boolean(record?.recordFound && isRealHash && computedHash) &&
     computedHash!.toLowerCase() === record!.fileHash!.toLowerCase();
 
   return (
@@ -163,7 +163,7 @@ export function VerifyPage() {
                 </Link>
               </div>
             </div>
-          ) : !record?.found ? (
+          ) : !record?.recordFound ? (
             <div className="bg-sheet border-2 border-stampRed p-8 space-y-4">
               <p className="font-mono bn-mono text-xs uppercase tracking-widest text-stampRed font-semibold">
                 {t.verifyNotFound}

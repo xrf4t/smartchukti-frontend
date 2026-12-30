@@ -216,6 +216,37 @@ export interface ServiceHealth {
   checkedAt: string;
 }
 
+export interface AdminOverviewCounts {
+  totalUsers: number;
+  totalContracts: number;
+  activeContracts: number;
+  completedContracts: number;
+  overdueMilestones: number;
+  totalTransactions: number;
+  totalAuditLogs: number;
+}
+
+export interface AdminOverviewResponse {
+  demoMode: boolean;
+  counts: AdminOverviewCounts;
+}
+
+export interface AdminTransactionsResponse {
+  transactions: LedgerEntry[];
+}
+
+export interface AdminAuditLogsResponse {
+  auditLogs: AuditLogEntry[];
+}
+
+export interface AdminServicesHealthResponse {
+  backend?: string | ServiceHealth;
+  database?: string | ServiceHealth;
+  pdfService?: string | ServiceHealth;
+  reminderService?: string | ServiceHealth;
+  services?: ServiceHealth[];
+}
+
 export interface AdminOverview {
   totalUsers: number;
   totalContracts: number;
@@ -226,10 +257,23 @@ export interface AdminOverview {
   services: ServiceHealth[];
 }
 
+export interface SignContractResponse {
+  contract: Contract;
+  contentHash: string;
+  fullySigned: boolean;
+}
+
+export interface RevisionMilestoneResponse {
+  milestone: Milestone;
+}
+
 export interface VerifyRecord {
   verificationId: string;
-  found: boolean;
+  recordFound: boolean;
+  contractNumber?: string;
+  contractStatus?: ContractStatus;
   version?: number;
+  contentHash?: string;
   fileHash?: string | null;
   issuedAt?: string;
 }

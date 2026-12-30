@@ -194,8 +194,8 @@ export function ContractDetailPage() {
     }
     setBusy(true);
     try {
-      const updated = await api.signContract(contract.id, sigText);
-      setContract(updated);
+      const res = await api.signContract(contract.id, sigText);
+      setContract(res.contract);
       setActionSuccess(t.cdSignedSuccess);
     } catch (err) {
       setActionError(formatApiError(err, t));
@@ -373,8 +373,17 @@ export function ContractDetailPage() {
 
     setBusy(true);
     try {
-      const updated = await api.requestRevision(revTarget.id, revNote);
-      setContract(updated);
+      const res = await api.requestRevision(revTarget.id, revNote);
+      setContract((prev) =>
+        prev
+          ? {
+              ...prev,
+              milestones: (prev.milestones ?? []).map((m) =>
+                m.id === res.milestone.id ? { ...m, ...res.milestone } : m,
+              ),
+            }
+          : prev,
+      );
       closeRevModal();
       setActionSuccess(t.cdRevSuccess);
     } catch (err) {

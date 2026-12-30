@@ -1,5 +1,9 @@
 import type {
+  AdminAuditLogsResponse,
   AdminOverview,
+  AdminOverviewResponse,
+  AdminServicesHealthResponse,
+  AdminTransactionsResponse,
   ApiErrorBody,
   ApiResponse,
   AuditLogEntry,
@@ -13,6 +17,9 @@ import type {
   NotificationItem,
   ProofSubmissionRequest,
   RegisterRequest,
+  RevisionMilestoneResponse,
+  ServiceHealth,
+  SignContractResponse,
   UpdateContractRequest,
   User,
   VerifyRecord,
@@ -973,7 +980,7 @@ export const api = {
     });
   },
 
-  async signContract(id: string, signatureText: string): Promise<Contract> {
+  async signContract(id: string, signatureText: string): Promise<SignContractResponse> {
     if (USE_MOCK) {
       await delay(180);
       const user = requireMockUser();
@@ -1043,11 +1050,15 @@ export const api = {
           : `${user.name} signed ${contract.contractNumber}. Your signature is pending.`,
         `sign-${contract.id}-${user.id}`,
       );
-      return contract;
+      return {
+        contract,
+        contentHash: `sha256-${contract.contractNumber}-v${contract.version}`,
+        fullySigned: contract.status === 'SIGNED',
+      };
     }
-    return request<Contract>(`/api/contracts/${encodeURIComponent(id)}/sign`, {
+    return request<SignContractResponse>(`/api/contracts/${encodeURIComponent(id)}/sign`, {
       method: 'POST',
-      body: JSON.stringify({ data: signatureText }),
+      body: JSON.stringify({ data: signatureText.trim() }),
     });
   },
 
@@ -1354,7 +1365,7 @@ export const api = {
     });
   },
 
-  async requestRevision(milestoneId: string, note: string): Promise<Contract> {
+  async requestRevision(milestoneId: string, note: string): Promise<RevisionMilestoneResponse> {
     const cleanedNote = note.trim();
     if (!cleanedNote) {
       throw new ApiClientError(400, {
@@ -1365,7 +1376,7 @@ export const api = {
     }
     if (USE_MOCK) {
       await delay(200);
-      return mutateContractByMilestone(milestoneId, async (contract, idx, actor) => {
+      const updated = await mutateContractByMilestone(milestoneId, async (contract, idx, actor) => {
         if (actor.role !== 'CLIENT' || contract.clientId !== actor.id) {
           throw new ApiClientError(403, {
             code: 'FORBIDDEN',
@@ -1405,11 +1416,19 @@ export const api = {
           `rev-${ms.id}-${ms.revisionsUsed}-${Date.now()}`,
         );
       });
+      const updatedMilestone = updated.milestones?.find((m) => m.id === milestoneId);
+      if (!updatedMilestone) {
+        throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Milestone not found.' });
+      }
+      return { milestone: updatedMilestone };
     }
-    return request<Contract>(`/api/milestones/${encodeURIComponent(milestoneId)}/revision`, {
-      method: 'POST',
-      body: JSON.stringify({ note: cleanedNote }),
-    });
+    return request<RevisionMilestoneResponse>(
+      `/api/milestones/${encodeURIComponent(milestoneId)}/revision`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ note: cleanedNote }),
+      },
+    );
   },
 
   async refundMilestone(milestoneId: string): Promise<Contract> {
@@ -1513,46 +1532,153 @@ export const api = {
         (c) => c.document?.verificationId.toLowerCase() === verificationId.trim().toLowerCase(),
       );
       if (!found?.document) {
-        return { verificationId, found: false };
+        return { verificationId, recordFound: false };
       }
-      // Privacy rule: NEVER return name, mobile, or money amount
+      // Privacy rule: NEVER return name, mobile, email, or money amount
       return {
         verificationId: found.document.verificationId,
-        found: true,
+        recordFound: true,
+        contractNumber: found.contractNumber,
+        contractStatus: found.status,
         version: found.document.version,
+        contentHash: found.document.contentHash,
         fileHash: found.document.fileHash,
         issuedAt: found.document.createdAt,
       };
     }
-    return request<VerifyRecord>(`/api/verify/${encodeURIComponent(verificationId)}`);
+    try {
+      return await request<VerifyRecord>(`/api/verify/${encodeURIComponent(verificationId)}`);
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 404) {
+        return { verificationId, recordFound: false };
+      }
+      throw err;
+    }
   },
 
-  async adminOverview(): Promise<AdminOverview> {
+  async adminOverviewCounts(): Promise<AdminOverviewResponse> {
     if (USE_MOCK) {
-      await delay(150);
+      await delay(120);
       const user = requireMockUser();
       if (user.role !== 'ADMIN') {
         throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
       }
       const contracts = await getMockContracts();
       const ledger = await getMockLedger();
-      const { INITIAL_MOCK_SERVICES } = await loadMockData();
+      const auditLogs = await getMockAudit();
+      const now = Date.now();
+      const overdueMilestones = contracts.reduce(
+        (sum, c) =>
+          sum +
+          (c.milestones ?? []).filter(
+            (m) =>
+              m.status === 'SUBMITTED' &&
+              m.reviewDueAt &&
+              new Date(m.reviewDueAt).getTime() < now,
+          ).length,
+        0,
+      );
       return {
-        totalUsers: (await getAllMockAccounts()).length,
-        totalContracts: contracts.length,
-        totalVolume: sumAmounts(contracts.map((c) => c.price)),
-        releasedVolume: sumAmounts(
-          ledger.filter((e) => e.type === 'RELEASE').map((e) => e.amount),
-        ),
-        transactions: ledger,
-        auditLogs: await getMockAudit(),
-        services: INITIAL_MOCK_SERVICES.map((s) => ({
-          ...s,
-          checkedAt: new Date().toISOString(),
-        })),
+        demoMode: DEMO_MODE,
+        counts: {
+          totalUsers: (await getAllMockAccounts()).length,
+          totalContracts: contracts.length,
+          activeContracts: contracts.filter((c) => c.status === 'ACTIVE').length,
+          completedContracts: contracts.filter((c) => c.status === 'COMPLETED').length,
+          overdueMilestones,
+          totalTransactions: ledger.length,
+          totalAuditLogs: auditLogs.length,
+        },
       };
     }
-    return request<AdminOverview>('/api/admin/overview');
+    return request<AdminOverviewResponse>('/api/admin/overview');
+  },
+
+  async adminTransactions(): Promise<LedgerEntry[]> {
+    if (USE_MOCK) {
+      await delay(100);
+      const user = requireMockUser();
+      if (user.role !== 'ADMIN') {
+        throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
+      }
+      return getMockLedger();
+    }
+    const res = await request<AdminTransactionsResponse>('/api/admin/transactions');
+    return res.transactions;
+  },
+
+  async adminAuditLogs(): Promise<AuditLogEntry[]> {
+    if (USE_MOCK) {
+      await delay(100);
+      const user = requireMockUser();
+      if (user.role !== 'ADMIN') {
+        throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
+      }
+      return getMockAudit();
+    }
+    const res = await request<AdminAuditLogsResponse>('/api/admin/audit-logs');
+    return res.auditLogs;
+  },
+
+  async adminServicesHealth(): Promise<ServiceHealth[]> {
+    if (USE_MOCK) {
+      await delay(100);
+      const user = requireMockUser();
+      if (user.role !== 'ADMIN') {
+        throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
+      }
+      const { INITIAL_MOCK_SERVICES } = await loadMockData();
+      return INITIAL_MOCK_SERVICES.map((s) => ({
+        ...s,
+        checkedAt: new Date().toISOString(),
+      }));
+    }
+    const res = await request<AdminServicesHealthResponse>('/api/admin/services-health');
+    if (Array.isArray(res.services)) return res.services;
+    const now = new Date().toISOString();
+    const toService = (
+      name: string,
+      val: string | ServiceHealth | undefined,
+      port?: string,
+    ): ServiceHealth => {
+      if (val && typeof val === 'object' && 'status' in val) {
+        return { ...val, name: val.name || name, port: val.port || port };
+      }
+      const raw = typeof val === 'string' ? val.toUpperCase() : 'OFFLINE';
+      const status: ServiceHealth['status'] =
+        raw === 'OK' || raw === 'UP' || raw === 'ONLINE'
+          ? 'ONLINE'
+          : raw === 'DEGRADED'
+            ? 'DEGRADED'
+            : 'OFFLINE';
+      return { name, status, port, checkedAt: now };
+    };
+    return [
+      toService('backend', res.backend, '4000'),
+      toService('database', res.database, '5432'),
+      toService('pdf-service', res.pdfService, '4001'),
+      toService('reminder-service', res.reminderService, '4002'),
+    ];
+  },
+
+  async adminOverview(): Promise<AdminOverview> {
+    const [overview, transactions, auditLogs, services] = await Promise.all([
+      api.adminOverviewCounts(),
+      api.adminTransactions(),
+      api.adminAuditLogs(),
+      api.adminServicesHealth(),
+    ]);
+    return {
+      totalUsers: overview.counts.totalUsers,
+      totalContracts: overview.counts.totalContracts,
+      totalVolume: sumAmounts(transactions.filter((e) => e.type === 'FUND').map((e) => e.amount)),
+      releasedVolume: sumAmounts(
+        transactions.filter((e) => e.type === 'RELEASE').map((e) => e.amount),
+      ),
+      transactions,
+      auditLogs,
+      services,
+    };
   },
 
   async adminUsers(): Promise<User[]> {
