@@ -17,20 +17,22 @@ import type {
   User,
   VerifyRecord,
 } from './types';
-import {
-  DEMO_ACCOUNTS,
-  INITIAL_MOCK_AUDIT_LOGS,
-  INITIAL_MOCK_CONTRACTS,
-  INITIAL_MOCK_LEDGER,
-  INITIAL_MOCK_NOTIFICATIONS,
-  INITIAL_MOCK_SERVICES,
-  type MockAccount,
-} from './mockData';
-import { sumAmounts, toPaisa } from '../utils/money';
+import type { MockAccount } from './mockData';
+import { fromPaisa, parsePaisa, sumAmounts } from '../utils/money';
+
+type MockModule = typeof import('./mockData');
+let mockModulePromise: Promise<MockModule> | null = null;
+function loadMockData(): Promise<MockModule> {
+  if (!mockModulePromise) {
+    mockModulePromise = import('./mockData');
+  }
+  return mockModulePromise;
+}
 
 const TOKEN_KEY = 'smartchukti_token';
 const USER_KEY = 'smartchukti_user';
 const MOCK_USERS_KEY = 'smartchukti_mock_users';
+const MOCK_USER_STATUS_KEY = 'smartchukti_mock_user_status';
 const MOCK_CONTRACTS_KEY = 'smartchukti_mock_contracts';
 const MOCK_LEDGER_KEY = 'smartchukti_mock_ledger';
 const MOCK_NOTIFS_KEY = 'smartchukti_mock_notifs';
@@ -38,6 +40,10 @@ const MOCK_AUDIT_KEY = 'smartchukti_mock_audit';
 
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (Vercel Function limit)
 const ALLOWED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
+const ALLOWED_UPLOAD_EXT_RE = /\.(jpe?g|png|pdf)$/i;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const BD_MOBILE_RE = /^(?:\+?88)?01[3-9]\d{8}$/;
+const PDF_ELIGIBLE_STATUSES = new Set<Contract['status']>(['SIGNED', 'ACTIVE', 'COMPLETED']);
 
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== 'false';
@@ -57,12 +63,61 @@ export class ApiClientError extends Error {
   }
 }
 
+export function createRandomId(prefix = 'id'): string {
+  if (typeof window !== 'undefined' && window.crypto?.randomUUID) {
+    return `${prefix}-${window.crypto.randomUUID()}`;
+  }
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(12);
+    window.crypto.getRandomValues(bytes);
+    const hex = Array.from(bytes)
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+    return `${prefix}-${hex}`;
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function isSafeHttpUrl(raw?: string | null): boolean {
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw.trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function safeSessionGet(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore quota or restricted storage errors
+  }
+}
+
+function safeSessionRemove(key: string): void {
+  try {
+    window.sessionStorage.removeItem(key);
+  } catch {
+    // Ignore restricted storage errors
+  }
+}
+
 export function getStoredToken(): string | null {
-  return window.sessionStorage.getItem(TOKEN_KEY);
+  return safeSessionGet(TOKEN_KEY);
 }
 
 export function getStoredUser(): User | null {
-  const raw = window.sessionStorage.getItem(USER_KEY);
+  const raw = safeSessionGet(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as User;
@@ -72,17 +127,34 @@ export function getStoredUser(): User | null {
 }
 
 export function saveSession(token: string, user: User): void {
-  window.sessionStorage.setItem(TOKEN_KEY, token);
-  window.sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+  safeSessionSet(TOKEN_KEY, token);
+  safeSessionSet(USER_KEY, JSON.stringify(user));
 }
 
 export function clearSession(): void {
-  window.sessionStorage.removeItem(TOKEN_KEY);
-  window.sessionStorage.removeItem(USER_KEY);
+  safeSessionRemove(TOKEN_KEY);
+  safeSessionRemove(USER_KEY);
 }
 
-function getAllMockAccounts(): MockAccount[] {
-  const raw = window.sessionStorage.getItem(MOCK_USERS_KEY);
+function getMockUserStatusOverrides(): Record<string, boolean> {
+  const raw = safeSessionGet(MOCK_USER_STATUS_KEY);
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw) as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+}
+
+function saveMockUserStatusOverride(userId: string, isActive: boolean): void {
+  const overrides = getMockUserStatusOverrides();
+  overrides[userId] = isActive;
+  safeSessionSet(MOCK_USER_STATUS_KEY, JSON.stringify(overrides));
+}
+
+async function getAllMockAccounts(): Promise<MockAccount[]> {
+  const { DEMO_ACCOUNTS } = await loadMockData();
+  const raw = safeSessionGet(MOCK_USERS_KEY);
   let custom: MockAccount[] = [];
   if (raw) {
     try {
@@ -91,11 +163,20 @@ function getAllMockAccounts(): MockAccount[] {
       custom = [];
     }
   }
-  return [...DEMO_ACCOUNTS, ...custom];
+  const overrides = getMockUserStatusOverrides();
+  return [...DEMO_ACCOUNTS, ...custom].map((acc) => ({
+    ...acc,
+    user: {
+      ...acc.user,
+      isActive: Object.prototype.hasOwnProperty.call(overrides, acc.user.id)
+        ? overrides[acc.user.id]
+        : acc.user.isActive,
+    },
+  }));
 }
 
 function saveCustomMockAccount(account: MockAccount): void {
-  const raw = window.sessionStorage.getItem(MOCK_USERS_KEY);
+  const raw = safeSessionGet(MOCK_USERS_KEY);
   let custom: MockAccount[] = [];
   if (raw) {
     try {
@@ -105,75 +186,87 @@ function saveCustomMockAccount(account: MockAccount): void {
     }
   }
   custom.push(account);
-  window.sessionStorage.setItem(MOCK_USERS_KEY, JSON.stringify(custom));
+  safeSessionSet(MOCK_USERS_KEY, JSON.stringify(custom));
 }
 
-function getMockContracts(): Contract[] {
-  const raw = window.sessionStorage.getItem(MOCK_CONTRACTS_KEY);
-  if (!raw) return structuredClone(INITIAL_MOCK_CONTRACTS);
-  try {
-    return JSON.parse(raw) as Contract[];
-  } catch {
-    return structuredClone(INITIAL_MOCK_CONTRACTS);
+async function getMockContracts(): Promise<Contract[]> {
+  const raw = safeSessionGet(MOCK_CONTRACTS_KEY);
+  if (raw) {
+    try {
+      return JSON.parse(raw) as Contract[];
+    } catch {
+      // Fallback to seeded mock data
+    }
   }
+  const { INITIAL_MOCK_CONTRACTS } = await loadMockData();
+  return structuredClone(INITIAL_MOCK_CONTRACTS);
 }
 
 function saveMockContracts(list: Contract[]): void {
-  window.sessionStorage.setItem(MOCK_CONTRACTS_KEY, JSON.stringify(list));
+  safeSessionSet(MOCK_CONTRACTS_KEY, JSON.stringify(list));
 }
 
-function getMockLedger(): LedgerEntry[] {
-  const raw = window.sessionStorage.getItem(MOCK_LEDGER_KEY);
-  if (!raw) return structuredClone(INITIAL_MOCK_LEDGER);
-  try {
-    return JSON.parse(raw) as LedgerEntry[];
-  } catch {
-    return structuredClone(INITIAL_MOCK_LEDGER);
+async function getMockLedger(): Promise<LedgerEntry[]> {
+  const raw = safeSessionGet(MOCK_LEDGER_KEY);
+  if (raw) {
+    try {
+      return JSON.parse(raw) as LedgerEntry[];
+    } catch {
+      // Fallback to seeded mock data
+    }
   }
+  const { INITIAL_MOCK_LEDGER } = await loadMockData();
+  return structuredClone(INITIAL_MOCK_LEDGER);
 }
 
 function saveMockLedger(list: LedgerEntry[]): void {
-  window.sessionStorage.setItem(MOCK_LEDGER_KEY, JSON.stringify(list));
+  safeSessionSet(MOCK_LEDGER_KEY, JSON.stringify(list));
 }
 
-function getMockNotifs(): NotificationItem[] {
-  const raw = window.sessionStorage.getItem(MOCK_NOTIFS_KEY);
-  if (!raw) return structuredClone(INITIAL_MOCK_NOTIFICATIONS);
-  try {
-    return JSON.parse(raw) as NotificationItem[];
-  } catch {
-    return structuredClone(INITIAL_MOCK_NOTIFICATIONS);
+async function getMockNotifs(): Promise<NotificationItem[]> {
+  const raw = safeSessionGet(MOCK_NOTIFS_KEY);
+  if (raw) {
+    try {
+      return JSON.parse(raw) as NotificationItem[];
+    } catch {
+      // Fallback to seeded mock data
+    }
   }
+  const { INITIAL_MOCK_NOTIFICATIONS } = await loadMockData();
+  return structuredClone(INITIAL_MOCK_NOTIFICATIONS);
 }
 
 function saveMockNotifs(list: NotificationItem[]): void {
-  window.sessionStorage.setItem(MOCK_NOTIFS_KEY, JSON.stringify(list));
+  safeSessionSet(MOCK_NOTIFS_KEY, JSON.stringify(list));
 }
 
-function getMockAudit(): AuditLogEntry[] {
-  const raw = window.sessionStorage.getItem(MOCK_AUDIT_KEY);
-  if (!raw) return structuredClone(INITIAL_MOCK_AUDIT_LOGS);
-  try {
-    return JSON.parse(raw) as AuditLogEntry[];
-  } catch {
-    return structuredClone(INITIAL_MOCK_AUDIT_LOGS);
+async function getMockAudit(): Promise<AuditLogEntry[]> {
+  const raw = safeSessionGet(MOCK_AUDIT_KEY);
+  if (raw) {
+    try {
+      return JSON.parse(raw) as AuditLogEntry[];
+    } catch {
+      // Fallback to seeded mock data
+    }
   }
+  const { INITIAL_MOCK_AUDIT_LOGS } = await loadMockData();
+  return structuredClone(INITIAL_MOCK_AUDIT_LOGS);
 }
 
 function saveMockAudit(list: AuditLogEntry[]): void {
-  window.sessionStorage.setItem(MOCK_AUDIT_KEY, JSON.stringify(list));
+  safeSessionSet(MOCK_AUDIT_KEY, JSON.stringify(list));
 }
 
-function appendMockAudit(
+async function appendMockAudit(
   actorId: string | null,
   action: string,
   entityType: string,
   entityId: string,
   meta: string,
-): void {
-  const list = getMockAudit();
+): Promise<void> {
+  const list = await getMockAudit();
   list.unshift({
-    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id: createRandomId('aud'),
     actorId,
     action,
     entityType,
@@ -184,11 +277,15 @@ function appendMockAudit(
   saveMockAudit(list);
 }
 
-function appendMockNotif(userId: string, message: string, dedupKey: string): boolean {
-  const list = getMockNotifs();
+async function appendMockNotif(
+  userId: string,
+  message: string,
+  dedupKey: string,
+): Promise<boolean> {
+  const list = await getMockNotifs();
   if (list.some((n) => n.dedupKey === dedupKey)) return false;
   list.unshift({
-    id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id: createRandomId('notif'),
     userId,
     message,
     readAt: null,
@@ -206,7 +303,15 @@ function requireMockUser(): User {
     handleUnauthorized();
     throw new ApiClientError(401, { code: 'UNAUTHORIZED', message: 'Not authenticated.' });
   }
-  return user;
+  const overrides = getMockUserStatusOverrides();
+  const isActive = Object.prototype.hasOwnProperty.call(overrides, user.id)
+    ? overrides[user.id]
+    : user.isActive;
+  if (!isActive) {
+    handleUnauthorized();
+    throw new ApiClientError(401, { code: 'UNAUTHORIZED', message: 'Account is deactivated.' });
+  }
+  return { ...user, isActive };
 }
 
 function makeMockToken(userId: string): string {
@@ -219,9 +324,62 @@ function delay(ms = 180): Promise<void> {
 
 function handleUnauthorized(): void {
   clearSession();
-  if (window.location.pathname !== '/login') {
+  if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
     window.location.assign('/login');
   }
+}
+
+function mapNonJsonStatusError(status: number): ApiErrorBody {
+  if (status === 413) {
+    return { code: 'FILE_TOO_LARGE', message: 'Max file size is 4 MB.' };
+  }
+  if (status === 429) {
+    return { code: 'RATE_LIMITED', message: 'Too many requests. Please wait and try again.' };
+  }
+  if (status === 401) {
+    return { code: 'UNAUTHORIZED', message: 'Session expired.' };
+  }
+  if (status === 403) {
+    return { code: 'FORBIDDEN', message: 'Access denied.' };
+  }
+  if (status === 404) {
+    return { code: 'NOT_FOUND', message: 'Resource not found.' };
+  }
+  return { code: 'UNKNOWN_ERROR', message: `Request failed (${status})` };
+}
+
+function validateUploadFile(file: File): void {
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new ApiClientError(413, { code: 'FILE_TOO_LARGE', message: 'Max file size is 4 MB.' });
+  }
+  const hasAllowedMime = ALLOWED_UPLOAD_TYPES.includes(file.type);
+  const hasAllowedExtFallback = file.type === '' && ALLOWED_UPLOAD_EXT_RE.test(file.name);
+  if (!hasAllowedMime && !hasAllowedExtFallback) {
+    throw new ApiClientError(400, {
+      code: 'VALIDATION_ERROR',
+      message: 'Only JPG, PNG, and PDF files are allowed.',
+    });
+  }
+}
+
+function normalizeMobile(raw: string): string {
+  return raw.replace(/[\s-]/g, '');
+}
+
+function isValidRevisionLimit(val: number): boolean {
+  return Number.isInteger(val) && val >= 0 && val <= 10;
+}
+
+function nextContractSeq(contracts: Contract[]): number {
+  let maxSeq = 102;
+  for (const c of contracts) {
+    const match = /^SC-\d{4}-(\d+)$/i.exec(c.contractNumber);
+    if (match) {
+      const n = Number(match[1]);
+      if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
+    }
+  }
+  return maxSeq + 1;
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -261,28 +419,92 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (!res.ok || !json || !json.success) {
     const errBody: ApiErrorBody =
-      json && !json.success
-        ? json.error
-        : { code: 'UNKNOWN_ERROR', message: `Request failed (${res.status})` };
+      json && !json.success ? json.error : mapNonJsonStatusError(res.status);
     throw new ApiClientError(res.status, errBody);
   }
 
   return json.data;
 }
 
-function mutateContractByMilestone(
+async function downloadAuthenticatedFile(path: string, fallbackFilename: string): Promise<void> {
+  const token = getStoredToken();
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    throw new ApiClientError(0, {
+      code: 'NETWORK_ERROR',
+      message: 'Network error. Please check your connection.',
+    });
+  }
+
+  if (res.status === 401) {
+    let errMsg = 'Session expired.';
+    try {
+      const json = (await res.json()) as ApiResponse<unknown>;
+      if (json && !json.success && json.error?.message) errMsg = json.error.message;
+    } catch {
+      // Non-JSON 401
+    }
+    handleUnauthorized();
+    throw new ApiClientError(401, { code: 'UNAUTHORIZED', message: errMsg });
+  }
+
+  if (!res.ok) {
+    let errBody: ApiErrorBody | null = null;
+    try {
+      const json = (await res.json()) as ApiResponse<unknown>;
+      if (json && !json.success && json.error) errBody = json.error;
+    } catch {
+      errBody = null;
+    }
+    throw new ApiClientError(res.status, errBody ?? mapNonJsonStatusError(res.status));
+  }
+
+  let blob: Blob;
+  try {
+    blob = await res.blob();
+  } catch {
+    throw new ApiClientError(res.status, {
+      code: 'UNKNOWN_ERROR',
+      message: 'Failed to read downloaded file.',
+    });
+  }
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fallbackFilename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  try {
+    a.click();
+  } finally {
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+}
+
+async function mutateContractByMilestone(
   milestoneId: string,
-  fn: (contract: Contract, milestoneIndex: number, actor: User, ledger: LedgerEntry[]) => void,
-): Contract {
+  fn: (
+    contract: Contract,
+    milestoneIndex: number,
+    actor: User,
+    ledger: LedgerEntry[],
+  ) => Promise<void> | void,
+): Promise<Contract> {
   const actor = requireMockUser();
-  const contracts = getMockContracts();
-  const ledger = getMockLedger();
+  const contracts = await getMockContracts();
+  const ledger = await getMockLedger();
   const contract = contracts.find((c) => c.milestones?.some((m) => m.id === milestoneId));
   if (!contract || !contract.milestones) {
     throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Milestone not found.' });
   }
   const idx = contract.milestones.findIndex((m) => m.id === milestoneId);
-  fn(contract, idx, actor, ledger);
+  await fn(contract, idx, actor, ledger);
   saveMockContracts(contracts);
   saveMockLedger(ledger);
   return contract;
@@ -293,17 +515,23 @@ export const api = {
     if (USE_MOCK) {
       await delay();
       const email = payload.email.trim().toLowerCase();
-      if (!email || !payload.password) {
+      const fields: Record<string, string> = {};
+      if (!email) {
+        fields.email = 'Email is required';
+      } else if (!EMAIL_RE.test(email)) {
+        fields.email = 'Enter a valid email address';
+      }
+      if (!payload.password) {
+        fields.password = 'Password is required';
+      }
+      if (Object.keys(fields).length > 0) {
         throw new ApiClientError(400, {
           code: 'VALIDATION_ERROR',
-          message: 'Email and password are required.',
-          fields: {
-            ...(!email ? { email: 'Required' } : {}),
-            ...(!payload.password ? { password: 'Required' } : {}),
-          },
+          message: 'Please fix the highlighted fields.',
+          fields,
         });
       }
-      const match = getAllMockAccounts().find(
+      const match = (await getAllMockAccounts()).find(
         (a) => a.user.email.toLowerCase() === email && a.password === payload.password,
       );
       if (!match) {
@@ -327,10 +555,26 @@ export const api = {
     if (USE_MOCK) {
       await delay();
       const fields: Record<string, string> = {};
+      const email = payload.email.trim().toLowerCase();
+      const mobile = normalizeMobile(payload.mobile.trim());
       if (!payload.name.trim()) fields.name = 'Name is required';
-      if (!payload.email.trim()) fields.email = 'Email is required';
-      if (!payload.mobile.trim()) fields.mobile = 'Mobile number is required';
+      if (!email) {
+        fields.email = 'Email is required';
+      } else if (!EMAIL_RE.test(email)) {
+        fields.email = 'Enter a valid email address';
+      }
+      if (!mobile) {
+        fields.mobile = 'Mobile number is required';
+      } else if (!BD_MOBILE_RE.test(mobile)) {
+        fields.mobile = 'Enter a valid Bangladesh mobile number (01XXXXXXXXX)';
+      }
       if (payload.password.length < 6) fields.password = 'Minimum 6 characters';
+      if (payload.role !== 'FREELANCER' && payload.role !== 'CLIENT') {
+        throw new ApiClientError(403, {
+          code: 'FORBIDDEN',
+          message: 'Admin accounts cannot be registered publicly.',
+        });
+      }
       if (Object.keys(fields).length > 0) {
         throw new ApiClientError(400, {
           code: 'VALIDATION_ERROR',
@@ -338,10 +582,10 @@ export const api = {
           fields,
         });
       }
-      const email = payload.email.trim().toLowerCase();
-      const mobile = payload.mobile.trim();
-      const existing = getAllMockAccounts().find(
-        (a) => a.user.email.toLowerCase() === email || a.user.mobile === mobile,
+      const existing = (await getAllMockAccounts()).find(
+        (a) =>
+          a.user.email.toLowerCase() === email ||
+          normalizeMobile(a.user.mobile) === mobile,
       );
       if (existing) {
         throw new ApiClientError(409, {
@@ -350,7 +594,7 @@ export const api = {
         });
       }
       const newUser: User = {
-        id: `usr-${Date.now()}`,
+        id: createRandomId('usr'),
         name: payload.name.trim(),
         email,
         mobile,
@@ -376,25 +620,33 @@ export const api = {
   },
 
   async lookupUser(email: string): Promise<User> {
+    const cleaned = email.trim().toLowerCase();
     if (USE_MOCK) {
       await delay(150);
       requireMockUser();
-      const found = getAllMockAccounts().find(
-        (a) => a.user.email.toLowerCase() === email.trim().toLowerCase(),
+      if (!EMAIL_RE.test(cleaned)) {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Enter a valid email address.',
+          fields: { email: 'Enter a valid email address' },
+        });
+      }
+      const found = (await getAllMockAccounts()).find(
+        (a) => a.user.email.toLowerCase() === cleaned,
       );
       if (!found) {
         throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'User not found.' });
       }
       return found.user;
     }
-    return request<User>(`/api/users/lookup?email=${encodeURIComponent(email.trim())}`);
+    return request<User>(`/api/users/lookup?email=${encodeURIComponent(cleaned)}`);
   },
 
   async listContracts(): Promise<Contract[]> {
     if (USE_MOCK) {
       await delay(150);
       const user = requireMockUser();
-      const contracts = getMockContracts();
+      const contracts = await getMockContracts();
       if (user.role === 'ADMIN') return contracts;
       if (user.role === 'FREELANCER') {
         return contracts.filter((c) => c.freelancerId === user.id);
@@ -408,7 +660,7 @@ export const api = {
     if (USE_MOCK) {
       await delay(120);
       const user = requireMockUser();
-      const found = getMockContracts().find((c) => c.id === id);
+      const found = (await getMockContracts()).find((c) => c.id === id);
       if (!found) {
         throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Contract not found.' });
       }
@@ -421,7 +673,7 @@ export const api = {
       }
       return found;
     }
-    return request<Contract>(`/api/contracts/${id}`);
+    return request<Contract>(`/api/contracts/${encodeURIComponent(id)}`);
   },
 
   async createContract(payload: CreateContractRequest): Promise<Contract> {
@@ -429,13 +681,44 @@ export const api = {
       await delay(200);
       const user = requireMockUser();
       if (user.role !== 'FREELANCER') {
-        throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Only freelancers can create contracts.' });
+        throw new ApiClientError(403, {
+          code: 'FORBIDDEN',
+          message: 'Only freelancers can create contracts.',
+        });
       }
-      const clientAccount = getAllMockAccounts().find(
-        (a) => a.user.email.toLowerCase() === payload.clientEmail.trim().toLowerCase(),
+      const cleanedEmail = payload.clientEmail.trim().toLowerCase();
+      if (!EMAIL_RE.test(cleanedEmail)) {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Enter a valid email address.',
+          fields: { clientEmail: 'Enter a valid email address' },
+        });
+      }
+      const clientAccount = (await getAllMockAccounts()).find(
+        (a) => a.user.email.toLowerCase() === cleanedEmail,
       );
       if (!clientAccount) {
         throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Client email not found.' });
+      }
+      if (clientAccount.user.role !== 'CLIENT') {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Selected user must have the CLIENT role.',
+          fields: { clientEmail: 'Selected user must be a CLIENT' },
+        });
+      }
+      if (!payload.terms.trim()) {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Terms are required.',
+          fields: { terms: 'Terms are required' },
+        });
+      }
+      if (!isValidRevisionLimit(payload.revisionLimit)) {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Revision limit must be an integer between 0 and 10.',
+        });
       }
       if (payload.milestones.length === 0) {
         throw new ApiClientError(400, {
@@ -443,19 +726,47 @@ export const api = {
           message: 'Add at least one milestone.',
         });
       }
-      const total = sumAmounts(payload.milestones.map((m) => m.amount));
-      if (toPaisa(total) <= 0n) {
+
+      const normalizedAmounts: string[] = [];
+      for (const m of payload.milestones) {
+        if (!m.title.trim()) {
+          throw new ApiClientError(400, {
+            code: 'VALIDATION_ERROR',
+            message: 'Every milestone requires a title.',
+          });
+        }
+        const paisa = parsePaisa(m.amount);
+        if (paisa === null) {
+          throw new ApiClientError(400, {
+            code: 'VALIDATION_ERROR',
+            message: 'Milestone amounts must be valid decimals with at most 2 decimal places.',
+          });
+        }
+        if (paisa <= 0n) {
+          throw new ApiClientError(400, {
+            code: 'VALIDATION_ERROR',
+            message: 'Every milestone amount must be greater than zero.',
+          });
+        }
+        normalizedAmounts.push(fromPaisa(paisa));
+      }
+
+      const total = sumAmounts(normalizedAmounts);
+      const totalPaisa = parsePaisa(total);
+      if (totalPaisa === null || totalPaisa <= 0n) {
         throw new ApiClientError(400, {
           code: 'VALIDATION_ERROR',
           message: 'Total contract value must be greater than zero.',
         });
       }
-      const contracts = getMockContracts();
-      const id = `cnt-${Date.now()}`;
-      const seqNum = 103 + contracts.length;
+
+      const contracts = await getMockContracts();
+      const id = createRandomId('cnt');
+      const seqNum = nextContractSeq(contracts);
+      const year = new Date().getUTCFullYear();
       const created: Contract = {
         id,
-        contractNumber: `SC-2026-${seqNum}`,
+        contractNumber: `SC-${year}-${seqNum}`,
         freelancerId: user.id,
         clientId: clientAccount.user.id,
         freelancerName: user.name,
@@ -463,18 +774,18 @@ export const api = {
         clientEmail: clientAccount.user.email,
         terms: payload.terms.trim(),
         price: total,
-        revisionLimit: Math.max(0, payload.revisionLimit),
+        revisionLimit: payload.revisionLimit,
         status: 'DRAFT',
         version: 1,
         createdAt: new Date().toISOString(),
         signatures: [],
         document: null,
         milestones: payload.milestones.map((m, idx) => ({
-          id: `ms-${Date.now()}-${idx + 1}`,
+          id: createRandomId(`ms-${idx + 1}`),
           contractId: id,
           seq: idx + 1,
           title: m.title.trim(),
-          amount: sumAmounts([m.amount]),
+          amount: normalizedAmounts[idx],
           status: 'PENDING',
           revisionsUsed: 0,
           dueAt: m.dueAt || null,
@@ -483,14 +794,14 @@ export const api = {
       };
       contracts.unshift(created);
       saveMockContracts(contracts);
-      appendMockAudit(
+      await appendMockAudit(
         user.id,
         'CONTRACT_CREATED',
         'Contract',
         created.id,
         `${created.contractNumber} · ${created.price} BDT`,
       );
-      appendMockNotif(
+      await appendMockNotif(
         created.clientId,
         `New draft contract ${created.contractNumber} created by ${user.name}.`,
         `contract-created-${created.id}`,
@@ -507,7 +818,7 @@ export const api = {
     if (USE_MOCK) {
       await delay(160);
       const user = requireMockUser();
-      const contracts = getMockContracts();
+      const contracts = await getMockContracts();
       const contract = contracts.find((c) => c.id === id);
       if (!contract) throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found.' });
       if (user.role !== 'FREELANCER' || contract.freelancerId !== user.id) {
@@ -528,24 +839,30 @@ export const api = {
           message: 'Terms are required.',
         });
       }
+      if (!isValidRevisionLimit(payload.revisionLimit)) {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Revision limit must be an integer between 0 and 10.',
+        });
+      }
       contract.terms = payload.terms.trim();
-      contract.revisionLimit = Math.max(0, payload.revisionLimit);
+      contract.revisionLimit = payload.revisionLimit;
       saveMockContracts(contracts);
-      appendMockAudit(
+      await appendMockAudit(
         user.id,
         'CONTRACT_UPDATED',
         'Contract',
         contract.id,
         `${contract.contractNumber} · Draft terms updated`,
       );
-      appendMockNotif(
+      await appendMockNotif(
         contract.clientId,
         `Draft contract ${contract.contractNumber} was updated.`,
         `contract-updated-${contract.id}-${Date.now()}`,
       );
       return contract;
     }
-    return request<Contract>(`/api/contracts/${id}`, {
+    return request<Contract>(`/api/contracts/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     });
@@ -558,27 +875,10 @@ export const api = {
         message: 'PDF download is unavailable in mock mode (connect live backend).',
       });
     }
-    const token = getStoredToken();
-    const res = await fetch(`${API_BASE}/api/contracts/${id}/pdf/download`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (res.status === 401) {
-      handleUnauthorized();
-      throw new ApiClientError(401, { code: 'UNAUTHORIZED', message: 'Session expired.' });
-    }
-    if (!res.ok) {
-      throw new ApiClientError(res.status, {
-        code: 'UNKNOWN_ERROR',
-        message: `Download failed (${res.status})`,
-      });
-    }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `contract-${id}.pdf`;
-    a.click();
-    URL.revokeObjectURL(url);
+    return downloadAuthenticatedFile(
+      `/api/contracts/${encodeURIComponent(id)}/pdf/download`,
+      `contract-${id}.pdf`,
+    );
   },
 
   async downloadSubmissionFile(submissionId: string, fileName?: string | null): Promise<void> {
@@ -588,27 +888,10 @@ export const api = {
         message: 'Proof file download is unavailable in mock mode (connect live backend).',
       });
     }
-    const token = getStoredToken();
-    const res = await fetch(`${API_BASE}/api/submissions/${submissionId}/file`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-    });
-    if (res.status === 401) {
-      handleUnauthorized();
-      throw new ApiClientError(401, { code: 'UNAUTHORIZED', message: 'Session expired.' });
-    }
-    if (!res.ok) {
-      throw new ApiClientError(res.status, {
-        code: 'UNKNOWN_ERROR',
-        message: `Download failed (${res.status})`,
-      });
-    }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName || `submission-${submissionId}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    return downloadAuthenticatedFile(
+      `/api/submissions/${encodeURIComponent(submissionId)}/file`,
+      fileName || `submission-${submissionId}`,
+    );
   },
 
   async transitionContract(
@@ -618,7 +901,7 @@ export const api = {
     if (USE_MOCK) {
       await delay(160);
       const user = requireMockUser();
-      const contracts = getMockContracts();
+      const contracts = await getMockContracts();
       const contract = contracts.find((c) => c.id === id);
       if (!contract) throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found.' });
 
@@ -634,7 +917,13 @@ export const api = {
         if (user.role !== 'CLIENT' || contract.clientId !== user.id) {
           throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Forbidden' });
         }
-        if (contract.status === 'SENT') contract.status = 'VIEWED';
+        if (contract.status !== 'SENT') {
+          throw new ApiClientError(409, {
+            code: 'INVALID_STATE',
+            message: 'Only SENT contracts can be marked as viewed.',
+          });
+        }
+        contract.status = 'VIEWED';
       } else if (action === 'accept') {
         if (user.role !== 'CLIENT' || contract.clientId !== user.id) {
           throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Forbidden' });
@@ -663,29 +952,40 @@ export const api = {
         contract.status = 'CANCELLED';
       }
       saveMockContracts(contracts);
-      const notifyUserId = user.id === contract.freelancerId ? contract.clientId : contract.freelancerId;
-      appendMockAudit(
+      const notifyUserId =
+        user.id === contract.freelancerId ? contract.clientId : contract.freelancerId;
+      await appendMockAudit(
         user.id,
         `CONTRACT_${action.toUpperCase()}`,
         'Contract',
         contract.id,
         `${contract.contractNumber} -> ${contract.status}`,
       );
-      appendMockNotif(
+      await appendMockNotif(
         notifyUserId,
         `${contract.contractNumber} status updated to ${contract.status}.`,
         `contract-${action}-${contract.id}-${Date.now()}`,
       );
       return contract;
     }
-    return request<Contract>(`/api/contracts/${id}/${action}`, { method: 'POST' });
+    return request<Contract>(`/api/contracts/${encodeURIComponent(id)}/${action}`, {
+      method: 'POST',
+    });
   },
 
   async signContract(id: string, signatureText: string): Promise<Contract> {
     if (USE_MOCK) {
       await delay(180);
       const user = requireMockUser();
-      const contracts = getMockContracts();
+      const cleanedSig = signatureText.trim();
+      if (!cleanedSig) {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Signature text is required.',
+          fields: { data: 'Required' },
+        });
+      }
+      const contracts = await getMockContracts();
       const contract = contracts.find((c) => c.id === id);
       if (!contract) throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found.' });
       if (
@@ -698,7 +998,10 @@ export const api = {
         });
       }
       if (contract.status !== 'ACCEPTED') {
-        throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'Contract must be accepted before signing.' });
+        throw new ApiClientError(409, {
+          code: 'INVALID_STATE',
+          message: 'Contract must be accepted before signing.',
+        });
       }
       const sigs = contract.signatures ?? [];
       if (sigs.some((s) => s.userId === user.id)) {
@@ -708,14 +1011,14 @@ export const api = {
         });
       }
       sigs.push({
-        id: `sig-${Date.now()}`,
+        id: createRandomId('sig'),
         contractId: contract.id,
         userId: user.id,
         signerName: user.name,
         signerRole: user.role,
         contentHash: `sha256-${contract.contractNumber}-v${contract.version}`,
         signedAt: new Date().toISOString(),
-        data: signatureText.trim() || user.name,
+        data: cleanedSig,
       });
       contract.signatures = sigs;
       const hasFreelancer = sigs.some((s) => s.userId === contract.freelancerId);
@@ -724,15 +1027,16 @@ export const api = {
         contract.status = 'SIGNED';
       }
       saveMockContracts(contracts);
-      const counterpartyId = user.id === contract.freelancerId ? contract.clientId : contract.freelancerId;
-      appendMockAudit(
+      const counterpartyId =
+        user.id === contract.freelancerId ? contract.clientId : contract.freelancerId;
+      await appendMockAudit(
         user.id,
         contract.status === 'SIGNED' ? 'CONTRACT_SIGNED' : 'CONTRACT_PARTIAL_SIGN',
         'Contract',
         contract.id,
         `${contract.contractNumber} · Signed by ${user.name}`,
       );
-      appendMockNotif(
+      await appendMockNotif(
         counterpartyId,
         contract.status === 'SIGNED'
           ? `${contract.contractNumber} is now SIGNED by both parties.`
@@ -741,7 +1045,7 @@ export const api = {
       );
       return contract;
     }
-    return request<Contract>(`/api/contracts/${id}/sign`, {
+    return request<Contract>(`/api/contracts/${encodeURIComponent(id)}/sign`, {
       method: 'POST',
       body: JSON.stringify({ data: signatureText }),
     });
@@ -751,7 +1055,7 @@ export const api = {
     if (USE_MOCK) {
       await delay(260);
       const user = requireMockUser();
-      const contracts = getMockContracts();
+      const contracts = await getMockContracts();
       const contract = contracts.find((c) => c.id === id);
       if (!contract) throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found.' });
       if (
@@ -764,39 +1068,62 @@ export const api = {
           message: 'Only contract participants or admin can generate PDF.',
         });
       }
+      if (!PDF_ELIGIBLE_STATUSES.has(contract.status)) {
+        throw new ApiClientError(409, {
+          code: 'INVALID_STATE',
+          message: 'PDF can only be generated after both parties sign.',
+        });
+      }
       const doc: DocumentMeta = {
-        id: `doc-${Date.now()}`,
+        id: createRandomId('doc'),
         contractId: contract.id,
         version: contract.version,
-        verificationId: `${contract.contractNumber.toLowerCase()}-verify`,
+        verificationId: createRandomId('sc-verify'),
         contentHash: `sha256-${contract.contractNumber}-v${contract.version}`,
         fileHash: null, // Demo record — real SHA-256 comes from pdf-service
         createdAt: new Date().toISOString(),
       };
       contract.document = doc;
       saveMockContracts(contracts);
-      appendMockAudit(
+      await appendMockAudit(
         user.id,
         'PDF_GENERATED',
         'Document',
         doc.id,
         `${contract.contractNumber} · Demo verification ID ${doc.verificationId}`,
       );
-      const targetId = user.id === contract.freelancerId ? contract.clientId : contract.freelancerId;
-      appendMockNotif(
-        targetId,
-        `Demo PDF record generated for ${contract.contractNumber}.`,
-        `pdf-${doc.id}`,
-      );
+      if (user.role === 'ADMIN') {
+        await appendMockNotif(
+          contract.freelancerId,
+          `Demo PDF record generated for ${contract.contractNumber}.`,
+          `pdf-${doc.id}-f`,
+        );
+        await appendMockNotif(
+          contract.clientId,
+          `Demo PDF record generated for ${contract.contractNumber}.`,
+          `pdf-${doc.id}-c`,
+        );
+      } else {
+        const targetId =
+          user.id === contract.freelancerId ? contract.clientId : contract.freelancerId;
+        await appendMockNotif(
+          targetId,
+          `Demo PDF record generated for ${contract.contractNumber}.`,
+          `pdf-${doc.id}`,
+        );
+      }
       return doc;
     }
-    return request<DocumentMeta>(`/api/contracts/${id}/pdf`, { method: 'POST' });
+    return request<DocumentMeta>(`/api/contracts/${encodeURIComponent(id)}/pdf`, {
+      method: 'POST',
+    });
   },
 
   async fundMilestone(milestoneId: string, payload: FundMilestoneRequest): Promise<Contract> {
     if (USE_MOCK) {
       await delay(220);
       const normalizedTrx = payload.trxId.trim().toUpperCase();
+      const idempotencyKey = payload.idempotencyKey.trim();
       if (!normalizedTrx) {
         throw new ApiClientError(400, {
           code: 'VALIDATION_ERROR',
@@ -804,11 +1131,29 @@ export const api = {
           fields: { trxId: 'Required' },
         });
       }
-      return mutateContractByMilestone(milestoneId, (contract, idx, actor, ledger) => {
+      if (!idempotencyKey) {
+        throw new ApiClientError(400, {
+          code: 'VALIDATION_ERROR',
+          message: 'Idempotency key is required.',
+        });
+      }
+      return mutateContractByMilestone(milestoneId, async (contract, idx, actor, ledger) => {
         if (actor.role !== 'CLIENT' || contract.clientId !== actor.id) {
           throw new ApiClientError(403, {
             code: 'FORBIDDEN',
             message: 'Only the contract client can fund.',
+          });
+        }
+        const existingByKey = ledger.find(
+          (l) => l.actorId === actor.id && l.idempotencyKey === idempotencyKey,
+        );
+        if (existingByKey) {
+          if (existingByKey.milestoneId === milestoneId) {
+            return; // Idempotent retry — return current contract state without duplicating
+          }
+          throw new ApiClientError(409, {
+            code: 'INVALID_STATE',
+            message: 'Idempotency key was already used for a different milestone.',
           });
         }
         if (contract.status !== 'SIGNED' && contract.status !== 'ACTIVE') {
@@ -819,7 +1164,10 @@ export const api = {
         }
         const ms = contract.milestones![idx];
         if (ms.status !== 'PENDING') {
-          throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'Milestone is not pending.' });
+          throw new ApiClientError(409, {
+            code: 'INVALID_STATE',
+            message: 'Milestone is not pending.',
+          });
         }
         const duplicate = ledger.some(
           (l) => l.method === payload.method && l.trxId?.toUpperCase() === normalizedTrx,
@@ -835,7 +1183,7 @@ export const api = {
           contract.status = 'ACTIVE';
         }
         ledger.unshift({
-          id: `led-${Date.now()}`,
+          id: createRandomId('led'),
           contractId: contract.id,
           contractNumber: contract.contractNumber,
           milestoneId: ms.id,
@@ -845,44 +1193,53 @@ export const api = {
           amount: ms.amount,
           method: payload.method,
           trxId: normalizedTrx,
-          idempotencyKey: payload.idempotencyKey,
+          idempotencyKey,
           createdAt: new Date().toISOString(),
         });
-        appendMockAudit(
+        await appendMockAudit(
           actor.id,
           'MILESTONE_FUNDED',
           'Milestone',
           ms.id,
           `${contract.contractNumber} · ${ms.title} · ${ms.amount} BDT (${payload.method}/${normalizedTrx})`,
         );
-        appendMockNotif(
+        await appendMockNotif(
           contract.freelancerId,
           `Milestone "${ms.title}" on ${contract.contractNumber} funded (DEMO / SIMULATED).`,
           `fund-${ms.id}-${Date.now()}`,
         );
       });
     }
-    return request<Contract>(`/api/milestones/${milestoneId}/fund`, {
+    return request<Contract>(`/api/milestones/${encodeURIComponent(milestoneId)}/fund`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   },
 
   async submitProof(milestoneId: string, payload: ProofSubmissionRequest): Promise<Contract> {
+    const cleanedNote = payload.note.trim();
+    const cleanedLink = payload.link?.trim() || '';
+    if (!cleanedNote) {
+      throw new ApiClientError(400, {
+        code: 'VALIDATION_ERROR',
+        message: 'Delivery note is required.',
+        fields: { note: 'Delivery note is required' },
+      });
+    }
+    if (cleanedLink && !isSafeHttpUrl(cleanedLink)) {
+      throw new ApiClientError(400, {
+        code: 'VALIDATION_ERROR',
+        message: 'Optional link must start with http:// or https://.',
+        fields: { link: 'Must start with http:// or https://' },
+      });
+    }
+    if (payload.file) {
+      validateUploadFile(payload.file);
+    }
+
     if (USE_MOCK) {
       await delay(220);
-      if (payload.file) {
-        if (payload.file.size > MAX_UPLOAD_BYTES) {
-          throw new ApiClientError(413, { code: 'FILE_TOO_LARGE', message: 'Max file size is 4 MB.' });
-        }
-        if (!ALLOWED_UPLOAD_TYPES.includes(payload.file.type)) {
-          throw new ApiClientError(400, {
-            code: 'VALIDATION_ERROR',
-            message: 'Only JPG, PNG, and PDF files are allowed.',
-          });
-        }
-      }
-      return mutateContractByMilestone(milestoneId, (contract, idx, actor) => {
+      return mutateContractByMilestone(milestoneId, async (contract, idx, actor) => {
         if (actor.role !== 'FREELANCER' || contract.freelancerId !== actor.id) {
           throw new ApiClientError(403, {
             code: 'FORBIDDEN',
@@ -897,40 +1254,44 @@ export const api = {
         }
         const ms = contract.milestones![idx];
         if (ms.status !== 'FUNDED' && ms.status !== 'REVISION_REQUESTED') {
-          throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'Invalid state for proof submission.' });
+          throw new ApiClientError(409, {
+            code: 'INVALID_STATE',
+            message: 'Invalid state for proof submission.',
+          });
         }
         const subs = ms.submissions ?? [];
+        const nextNum = Math.max(0, ...subs.map((s) => s.number)) + 1;
         subs.unshift({
-          id: `sub-${Date.now()}`,
+          id: createRandomId('sub'),
           milestoneId: ms.id,
-          number: subs.length + 1,
-          note: payload.note.trim(),
-          link: payload.link?.trim() || null,
+          number: nextNum,
+          note: cleanedNote,
+          link: cleanedLink || null,
           fileName: payload.file?.name || null,
           createdAt: new Date().toISOString(),
         });
         ms.submissions = subs;
         ms.status = 'SUBMITTED';
         ms.reviewDueAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
-        appendMockAudit(
+        await appendMockAudit(
           actor.id,
           'PROOF_SUBMITTED',
           'Milestone',
           ms.id,
-          `${contract.contractNumber} · ${ms.title} · Submission #${subs.length}`,
+          `${contract.contractNumber} · ${ms.title} · Submission #${nextNum}`,
         );
-        appendMockNotif(
+        await appendMockNotif(
           contract.clientId,
           `Proof submitted for "${ms.title}" on ${contract.contractNumber}. 7-day review window started.`,
-          `proof-${ms.id}-${subs.length}-${Date.now()}`,
+          `proof-${ms.id}-${nextNum}-${Date.now()}`,
         );
       });
     }
     const form = new FormData();
-    form.append('note', payload.note);
-    if (payload.link) form.append('link', payload.link);
+    form.append('note', cleanedNote);
+    if (cleanedLink) form.append('link', cleanedLink);
     if (payload.file) form.append('file', payload.file);
-    return request<Contract>(`/api/milestones/${milestoneId}/proof`, {
+    return request<Contract>(`/api/milestones/${encodeURIComponent(milestoneId)}/proof`, {
       method: 'POST',
       body: form,
     });
@@ -939,7 +1300,7 @@ export const api = {
   async approveMilestone(milestoneId: string): Promise<Contract> {
     if (USE_MOCK) {
       await delay(200);
-      return mutateContractByMilestone(milestoneId, (contract, idx, actor, ledger) => {
+      return mutateContractByMilestone(milestoneId, async (contract, idx, actor, ledger) => {
         if (actor.role !== 'CLIENT' || contract.clientId !== actor.id) {
           throw new ApiClientError(403, {
             code: 'FORBIDDEN',
@@ -948,7 +1309,10 @@ export const api = {
         }
         const ms = contract.milestones![idx];
         if (ms.status !== 'SUBMITTED') {
-          throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'Milestone is not submitted.' });
+          throw new ApiClientError(409, {
+            code: 'INVALID_STATE',
+            message: 'Milestone is not submitted.',
+          });
         }
         ms.status = 'RELEASED';
         if (ms.submissions?.[0]) {
@@ -956,7 +1320,7 @@ export const api = {
           ms.submissions[0].decidedAt = new Date().toISOString();
         }
         ledger.unshift({
-          id: `led-${Date.now()}`,
+          id: createRandomId('led'),
           contractId: contract.id,
           contractNumber: contract.contractNumber,
           milestoneId: ms.id,
@@ -971,27 +1335,37 @@ export const api = {
         });
         const allReleased = contract.milestones!.every((m) => m.status === 'RELEASED');
         if (allReleased) contract.status = 'COMPLETED';
-        appendMockAudit(
+        await appendMockAudit(
           actor.id,
           allReleased ? 'CONTRACT_COMPLETED' : 'MILESTONE_RELEASED',
           'Milestone',
           ms.id,
           `${contract.contractNumber} · ${ms.title} · ${ms.amount} BDT (DEMO)`,
         );
-        appendMockNotif(
+        await appendMockNotif(
           contract.freelancerId,
           `Milestone "${ms.title}" on ${contract.contractNumber} approved & released (DEMO / SIMULATED).`,
           `approve-${ms.id}-${Date.now()}`,
         );
       });
     }
-    return request<Contract>(`/api/milestones/${milestoneId}/approve`, { method: 'POST' });
+    return request<Contract>(`/api/milestones/${encodeURIComponent(milestoneId)}/approve`, {
+      method: 'POST',
+    });
   },
 
   async requestRevision(milestoneId: string, note: string): Promise<Contract> {
+    const cleanedNote = note.trim();
+    if (!cleanedNote) {
+      throw new ApiClientError(400, {
+        code: 'VALIDATION_ERROR',
+        message: 'Revision note is required.',
+        fields: { note: 'Revision note is required' },
+      });
+    }
     if (USE_MOCK) {
       await delay(200);
-      return mutateContractByMilestone(milestoneId, (contract, idx, actor) => {
+      return mutateContractByMilestone(milestoneId, async (contract, idx, actor) => {
         if (actor.role !== 'CLIENT' || contract.clientId !== actor.id) {
           throw new ApiClientError(403, {
             code: 'FORBIDDEN',
@@ -1000,7 +1374,10 @@ export const api = {
         }
         const ms = contract.milestones![idx];
         if (ms.status !== 'SUBMITTED') {
-          throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'Milestone is not submitted.' });
+          throw new ApiClientError(409, {
+            code: 'INVALID_STATE',
+            message: 'Milestone is not submitted.',
+          });
         }
         if (ms.revisionsUsed >= contract.revisionLimit) {
           throw new ApiClientError(409, {
@@ -1013,32 +1390,32 @@ export const api = {
         if (ms.submissions?.[0]) {
           ms.submissions[0].decision = 'REVISION_REQUESTED';
           ms.submissions[0].decidedAt = new Date().toISOString();
-          ms.submissions[0].note = `${ms.submissions[0].note} [Revision note: ${note.trim()}]`;
+          ms.submissions[0].revisionNote = cleanedNote;
         }
-        appendMockAudit(
+        await appendMockAudit(
           actor.id,
           'MILESTONE_REVISION_REQUESTED',
           'Milestone',
           ms.id,
           `${contract.contractNumber} · ${ms.title} · Revision ${ms.revisionsUsed}/${contract.revisionLimit}`,
         );
-        appendMockNotif(
+        await appendMockNotif(
           contract.freelancerId,
           `Revision requested on ${contract.contractNumber} · ${ms.title} (${ms.revisionsUsed}/${contract.revisionLimit}).`,
           `rev-${ms.id}-${ms.revisionsUsed}-${Date.now()}`,
         );
       });
     }
-    return request<Contract>(`/api/milestones/${milestoneId}/revision`, {
+    return request<Contract>(`/api/milestones/${encodeURIComponent(milestoneId)}/revision`, {
       method: 'POST',
-      body: JSON.stringify({ note }),
+      body: JSON.stringify({ note: cleanedNote }),
     });
   },
 
   async refundMilestone(milestoneId: string): Promise<Contract> {
     if (USE_MOCK) {
       await delay(200);
-      return mutateContractByMilestone(milestoneId, (contract, idx, actor, ledger) => {
+      return mutateContractByMilestone(milestoneId, async (contract, idx, actor, ledger) => {
         if (actor.role !== 'FREELANCER' || contract.freelancerId !== actor.id) {
           throw new ApiClientError(403, {
             code: 'FORBIDDEN',
@@ -1047,11 +1424,14 @@ export const api = {
         }
         const ms = contract.milestones![idx];
         if (ms.status !== 'FUNDED') {
-          throw new ApiClientError(409, { code: 'INVALID_STATE', message: 'Only funded milestones can be refunded.' });
+          throw new ApiClientError(409, {
+            code: 'INVALID_STATE',
+            message: 'Only funded milestones can be refunded.',
+          });
         }
         ms.status = 'REFUNDED';
         ledger.unshift({
-          id: `led-${Date.now()}`,
+          id: createRandomId('led'),
           contractId: contract.id,
           contractNumber: contract.contractNumber,
           milestoneId: ms.id,
@@ -1064,32 +1444,34 @@ export const api = {
           idempotencyKey: `refund-${ms.id}-${Date.now()}`,
           createdAt: new Date().toISOString(),
         });
-        appendMockAudit(
+        await appendMockAudit(
           actor.id,
           'MILESTONE_REFUNDED',
           'Milestone',
           ms.id,
           `${contract.contractNumber} · ${ms.title} · ${ms.amount} BDT (DEMO)`,
         );
-        appendMockNotif(
+        await appendMockNotif(
           contract.clientId,
           `Milestone "${ms.title}" on ${contract.contractNumber} refunded (DEMO / SIMULATED).`,
           `refund-${ms.id}-${Date.now()}`,
         );
       });
     }
-    return request<Contract>(`/api/milestones/${milestoneId}/refund`, { method: 'POST' });
+    return request<Contract>(`/api/milestones/${encodeURIComponent(milestoneId)}/refund`, {
+      method: 'POST',
+    });
   },
 
   async listMyPayments(): Promise<LedgerEntry[]> {
     if (USE_MOCK) {
       await delay(150);
       const user = requireMockUser();
-      const contracts = getMockContracts().filter(
+      const contracts = (await getMockContracts()).filter(
         (c) => user.role === 'ADMIN' || c.freelancerId === user.id || c.clientId === user.id,
       );
       const allowedIds = new Set(contracts.map((c) => c.id));
-      return getMockLedger().filter((e) => allowedIds.has(e.contractId));
+      return (await getMockLedger()).filter((e) => allowedIds.has(e.contractId));
     }
     return request<LedgerEntry[]>('/api/payments/me');
   },
@@ -1098,8 +1480,7 @@ export const api = {
     if (USE_MOCK) {
       await delay(120);
       const user = requireMockUser();
-      const all = getMockNotifs();
-      if (user.role === 'ADMIN') return all;
+      const all = await getMockNotifs();
       return all.filter((n) => n.userId === user.id);
     }
     return request<NotificationItem[]>('/api/notifications');
@@ -1109,23 +1490,25 @@ export const api = {
     if (USE_MOCK) {
       await delay(100);
       const user = requireMockUser();
-      const all = getMockNotifs();
+      const all = await getMockNotifs();
       const target = all.find((n) => n.id === id);
       if (!target) throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'Not found.' });
-      if (user.role !== 'ADMIN' && target.userId !== user.id) {
+      if (target.userId !== user.id) {
         throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Forbidden.' });
       }
       target.readAt = new Date().toISOString();
       saveMockNotifs(all);
       return target;
     }
-    return request<NotificationItem>(`/api/notifications/${id}/read`, { method: 'PATCH' });
+    return request<NotificationItem>(`/api/notifications/${encodeURIComponent(id)}/read`, {
+      method: 'PATCH',
+    });
   },
 
   async verifyDocument(verificationId: string): Promise<VerifyRecord> {
     if (USE_MOCK) {
       await delay(160);
-      const contracts = getMockContracts();
+      const contracts = await getMockContracts();
       const found = contracts.find(
         (c) => c.document?.verificationId.toLowerCase() === verificationId.trim().toLowerCase(),
       );
@@ -1151,17 +1534,18 @@ export const api = {
       if (user.role !== 'ADMIN') {
         throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
       }
-      const contracts = getMockContracts();
-      const ledger = getMockLedger();
+      const contracts = await getMockContracts();
+      const ledger = await getMockLedger();
+      const { INITIAL_MOCK_SERVICES } = await loadMockData();
       return {
-        totalUsers: getAllMockAccounts().length,
+        totalUsers: (await getAllMockAccounts()).length,
         totalContracts: contracts.length,
         totalVolume: sumAmounts(contracts.map((c) => c.price)),
         releasedVolume: sumAmounts(
           ledger.filter((e) => e.type === 'RELEASE').map((e) => e.amount),
         ),
         transactions: ledger,
-        auditLogs: getMockAudit(),
+        auditLogs: await getMockAudit(),
         services: INITIAL_MOCK_SERVICES.map((s) => ({
           ...s,
           checkedAt: new Date().toISOString(),
@@ -1178,9 +1562,49 @@ export const api = {
       if (user.role !== 'ADMIN') {
         throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
       }
-      return getAllMockAccounts().map((a) => a.user);
+      return (await getAllMockAccounts()).map((a) => a.user);
     }
     return request<User[]>('/api/admin/users');
+  },
+
+  async adminUpdateUserStatus(id: string, isActive: boolean): Promise<User> {
+    if (USE_MOCK) {
+      await delay(180);
+      const actor = requireMockUser();
+      if (actor.role !== 'ADMIN') {
+        throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
+      }
+      if (DEMO_MODE) {
+        throw new ApiClientError(403, {
+          code: 'FORBIDDEN',
+          message: 'Destructive admin actions are disabled in DEMO MODE.',
+        });
+      }
+      if (actor.id === id && !isActive) {
+        throw new ApiClientError(409, {
+          code: 'INVALID_STATE',
+          message: 'Admin cannot deactivate their own account.',
+        });
+      }
+      const match = (await getAllMockAccounts()).find((a) => a.user.id === id);
+      if (!match) {
+        throw new ApiClientError(404, { code: 'NOT_FOUND', message: 'User not found.' });
+      }
+      saveMockUserStatusOverride(id, isActive);
+      const updated: User = { ...match.user, isActive };
+      await appendMockAudit(
+        actor.id,
+        isActive ? 'USER_ACTIVATED' : 'USER_DEACTIVATED',
+        'User',
+        id,
+        `${updated.email} -> ${isActive ? 'ACTIVE' : 'INACTIVE'}`,
+      );
+      return updated;
+    }
+    return request<User>(`/api/admin/users/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ isActive }),
+    });
   },
 
   async adminContracts(): Promise<Contract[]> {
@@ -1190,7 +1614,7 @@ export const api = {
       if (user.role !== 'ADMIN') {
         throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
       }
-      return getMockContracts();
+      return await getMockContracts();
     }
     return request<Contract[]>('/api/admin/contracts');
   },
@@ -1202,9 +1626,8 @@ export const api = {
       if (user.role !== 'ADMIN') {
         throw new ApiClientError(403, { code: 'FORBIDDEN', message: 'Admin only.' });
       }
-      const contracts = getMockContracts();
+      const contracts = await getMockContracts();
       const now = Date.now();
-      const dayKey = new Date(now).toISOString().slice(0, 10);
       let remindersCreated = 0;
 
       for (const contract of contracts) {
@@ -1214,17 +1637,17 @@ export const api = {
             ms.reviewDueAt &&
             new Date(ms.reviewDueAt).getTime() < now
           ) {
-            const added = appendMockNotif(
+            const added = await appendMockNotif(
               contract.clientId,
               `Reminder: 7-day review overdue for ${contract.contractNumber} · ${ms.title}. Please review (no auto-release).`,
-              `rem-${ms.id}-${dayKey}`,
+              `rem-${ms.id}-7d`,
             );
             if (added) remindersCreated += 1;
           }
         }
       }
 
-      appendMockAudit(
+      await appendMockAudit(
         user.id,
         'REMINDER_JOB_RUN',
         'Service',

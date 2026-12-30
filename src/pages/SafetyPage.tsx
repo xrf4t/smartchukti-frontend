@@ -46,7 +46,7 @@ export function SafetyPage() {
                   {t.safetyBackHome}
                 </Link>
                 <Link
-                  to="/verify/demo"
+                  to="/verify/sc-2026-101-verify"
                   className="btn-editorial-mint px-5 py-3 text-sm font-semibold whitespace-nowrap"
                 >
                   {t.safetyVerifyBtn}
@@ -151,7 +151,7 @@ export function SafetyPage() {
                 <ul className="space-y-3 text-sm sm:text-base text-paper/90">
                   {t.safetyDoesList.map((item) => (
                     <li key={item} className="flex items-start gap-3">
-                      <span className="font-mono text-mint font-bold shrink-0">✓</span>
+                      <span className="font-mono bn-mono text-mint font-bold shrink-0">✓</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -165,7 +165,7 @@ export function SafetyPage() {
                 <ul className="space-y-3 text-sm sm:text-base text-paper/90">
                   {t.safetyDoesNotList.map((item) => (
                     <li key={item} className="flex items-start gap-3">
-                      <span className="font-mono text-stampRed font-bold shrink-0">✕</span>
+                      <span className="font-mono bn-mono text-stampRed font-bold shrink-0">✕</span>
                       <span>{item}</span>
                     </li>
                   ))}

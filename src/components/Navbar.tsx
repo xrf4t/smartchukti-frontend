@@ -27,22 +27,22 @@ export function Navbar({ isLanding = false }: NavbarProps) {
     <header className="sticky top-0 z-40 w-full bg-paper border-b border-ink">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 grid grid-cols-12 items-center gap-2">
         {/* Left: Brand */}
-        <div className="col-span-5 lg:col-span-3 flex items-center gap-3 min-w-0">
+        <div className="col-span-5 lg:col-span-2 flex items-center gap-3 min-w-0">
           <Link
             to="/"
             className="font-condensed text-2xl font-extrabold tracking-tight text-ink focus-visible:outline-none focus-visible:underline truncate"
           >
             {t.brandName}
           </Link>
-          <span className="hidden xl:inline-block font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted border-l border-ink/25 pl-3 whitespace-nowrap">
+          <span className="hidden 2xl:inline-block font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted border-l border-ink/25 pl-3 whitespace-nowrap">
             {t.navLocation}
           </span>
         </div>
 
         {/* Center: Nav Links */}
         <nav
-          className="hidden lg:flex lg:col-span-5 items-center justify-center gap-7 text-sm font-medium text-ink"
-          aria-label="Primary"
+          className="hidden lg:flex lg:col-span-6 items-center justify-center gap-4 xl:gap-6 text-sm font-medium text-ink"
+          aria-label={t.ariaPrimaryNav}
         >
           <a href={workflowHref} className="hover:underline underline-offset-4 whitespace-nowrap">
             {t.navWorkflow}
@@ -56,15 +56,21 @@ export function Navbar({ isLanding = false }: NavbarProps) {
           <Link to="/safety" className="hover:underline underline-offset-4 whitespace-nowrap">
             {t.navSafety}
           </Link>
+          <Link
+            to="/verify/sc-2026-101-verify"
+            className="hover:underline underline-offset-4 whitespace-nowrap"
+          >
+            {t.navVerify}
+          </Link>
         </nav>
 
         {/* Right: Language Toggle, Login, Start Free, Mobile Menu */}
-        <div className="col-span-7 lg:col-span-4 flex items-center justify-end gap-2 sm:gap-3.5">
+        <div className="col-span-7 lg:col-span-4 flex items-center justify-end gap-2 sm:gap-3">
           <button
             type="button"
             onClick={toggleLang}
             className="font-mono bn-mono text-xs font-medium tracking-wider text-ink border border-ink/30 px-2 py-1.5 hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink cursor-pointer whitespace-nowrap"
-            aria-label="Toggle language"
+            aria-label={t.ariaToggleLang}
           >
             <span className={`px-1 ${lang === 'bn' ? 'bg-ink text-paper' : ''}`}>
               {t.langPillBn}
@@ -78,6 +84,12 @@ export function Navbar({ isLanding = false }: NavbarProps) {
           {isAuthenticated && user ? (
             <>
               <Link
+                to="/notifications"
+                className="hidden sm:inline-block text-sm font-medium text-ink hover:underline underline-offset-4 whitespace-nowrap"
+              >
+                {t.navNotifications}
+              </Link>
+              <Link
                 to={getHomePathForRole(user.role)}
                 className="hidden sm:inline-block text-sm font-medium text-ink hover:underline underline-offset-4 whitespace-nowrap"
               >
@@ -86,7 +98,7 @@ export function Navbar({ isLanding = false }: NavbarProps) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="hidden sm:inline-block btn-editorial-outline px-4 py-1.5 text-xs sm:text-sm font-semibold tracking-tight whitespace-nowrap cursor-pointer"
+                className="hidden sm:inline-block btn-editorial-outline px-3.5 py-1.5 text-xs sm:text-sm font-semibold tracking-tight whitespace-nowrap cursor-pointer"
               >
                 {t.navLogout}
               </button>
@@ -137,9 +149,14 @@ export function Navbar({ isLanding = false }: NavbarProps) {
             <Link to="/safety" onClick={() => setMobileOpen(false)} className="py-2.5">
               {t.navSafety}
             </Link>
-            <Link to="/verify/demo" onClick={() => setMobileOpen(false)} className="py-2.5">
+            <Link to="/verify/sc-2026-101-verify" onClick={() => setMobileOpen(false)} className="py-2.5">
               {t.navVerify}
             </Link>
+            {isAuthenticated && (
+              <Link to="/notifications" onClick={() => setMobileOpen(false)} className="py-2.5">
+                {t.navNotifications}
+              </Link>
+            )}
           </nav>
           <div className="pt-2 flex items-center gap-3">
             {isAuthenticated && user ? (

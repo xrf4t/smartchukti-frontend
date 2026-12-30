@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ApiClientError, USE_MOCK } from '../api/client';
 import { getHomePathForRole, useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
+import { formatApiError, localizeFieldError } from '../utils/errors';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 
@@ -43,11 +44,9 @@ export function RegisterPage() {
       });
       navigate(getHomePathForRole(user.role), { replace: true });
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setError(t.errCodes[err.code] || err.message || t.errCodes.UNKNOWN_ERROR);
-        if (err.fields) setFields(err.fields);
-      } else {
-        setError(t.errCodes.UNKNOWN_ERROR);
+      setError(formatApiError(err, t));
+      if (err instanceof ApiClientError && err.fields) {
+        setFields(err.fields);
       }
     } finally {
       setSubmitting(false);
@@ -134,7 +133,9 @@ export function RegisterPage() {
                 placeholder={t.authNamePlaceholder}
                 className="w-full bg-paper border border-ink px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink"
               />
-              {fields.name && <p className="text-xs text-stampRed">{fields.name}</p>}
+              {fields.name && (
+                <p className="text-xs text-stampRed">{localizeFieldError(fields.name, t)}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -154,7 +155,9 @@ export function RegisterPage() {
                   placeholder={t.authEmailPlaceholder}
                   className="w-full bg-paper border border-ink px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink"
                 />
-                {fields.email && <p className="text-xs text-stampRed">{fields.email}</p>}
+                {fields.email && (
+                  <p className="text-xs text-stampRed">{localizeFieldError(fields.email, t)}</p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -173,7 +176,9 @@ export function RegisterPage() {
                   placeholder={t.authMobilePlaceholder}
                   className="w-full bg-paper border border-ink px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink"
                 />
-                {fields.mobile && <p className="text-xs text-stampRed">{fields.mobile}</p>}
+                {fields.mobile && (
+                  <p className="text-xs text-stampRed">{localizeFieldError(fields.mobile, t)}</p>
+                )}
               </div>
             </div>
 
@@ -195,7 +200,9 @@ export function RegisterPage() {
                   placeholder={t.authRegisterPasswordHint}
                   className="w-full bg-paper border border-ink px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink"
                 />
-                {fields.password && <p className="text-xs text-stampRed">{fields.password}</p>}
+                {fields.password && (
+                  <p className="text-xs text-stampRed">{localizeFieldError(fields.password, t)}</p>
+                )}
               </div>
 
               <div className="space-y-1.5">

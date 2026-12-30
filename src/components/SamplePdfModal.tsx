@@ -58,7 +58,7 @@ export function SamplePdfModal({ open, onClose }: SamplePdfModalProps) {
 
         <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
           <Link
-            to="/verify/demo"
+            to="/verify/sc-2026-101-verify"
             onClick={onClose}
             className="font-mono bn-mono text-xs font-semibold text-ink underline underline-offset-4 hover:bg-mint px-1"
           >

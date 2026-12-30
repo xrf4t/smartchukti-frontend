@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ApiClientError, api } from '../api/client';
+import { api } from '../api/client';
 import type { Contract } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
+import { formatApiError } from '../utils/errors';
 import { formatBDT, sumAmounts } from '../utils/money';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -14,7 +15,8 @@ export function DashboardPage() {
   const { t } = useI18n();
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [rawError, setRawError] = useState<unknown | null>(null);
+  const error = rawError !== null ? formatApiError(rawError, t) : null;
 
   const isFreelancer = user?.role === 'FREELANCER';
   const detailPrefix = isFreelancer ? '/freelancer/contracts' : '/client/contracts';
@@ -22,25 +24,24 @@ export function DashboardPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setRawError(null);
     try {
       const data = await api.listContracts();
       setContracts(data);
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setError(t.errCodes[err.code] || err.message);
-      } else {
-        setError(t.errCodes.UNKNOWN_ERROR);
-      }
+      setRawError(err);
     } finally {
       setLoading(false);
     }
-  }, [t.errCodes]);
+  }, []);
 
   useEffect(() => {
     document.title = isFreelancer ? t.dashFreelancerTitle : t.dashClientTitle;
+  }, [isFreelancer, t.dashClientTitle, t.dashFreelancerTitle]);
+
+  useEffect(() => {
     load();
-  }, [isFreelancer, load, t.dashClientTitle, t.dashFreelancerTitle]);
+  }, [load]);
 
   const totalValue = sumAmounts(contracts.map((c) => c.price));
   const releasedTotal = sumAmounts(
@@ -63,7 +64,7 @@ export function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2 font-mono bn-mono text-[11px] uppercase tracking-[0.14em] text-inkMuted">
               <span>{isFreelancer ? t.roleFreelancer : t.roleClient}</span>
               <span>·</span>
-              <span>{user?.name}</span>
+              <span>{user?.name || '—'}</span>
               <span className="px-1.5 py-0.5 bg-amber text-ink border border-ink/40 font-semibold text-[10px]">
                 {t.demoBadge}
               </span>
@@ -94,7 +95,7 @@ export function DashboardPage() {
             <p className="font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
               {t.dashKpiContracts}
             </p>
-            <p className="font-mono text-3xl font-bold text-ink tabular-nums">
+            <p className="font-mono bn-mono text-3xl font-bold text-ink tabular-nums">
               {contracts.length}
             </p>
             <p className="font-mono bn-mono text-xs text-inkMuted">
@@ -106,7 +107,7 @@ export function DashboardPage() {
             <p className="font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
               {t.dashKpiTotalValue}
             </p>
-            <p className="font-mono text-3xl font-bold text-ink tabular-nums">
+            <p className="font-mono bn-mono text-3xl font-bold text-ink tabular-nums">
               {formatBDT(totalValue)}
             </p>
             <p className="font-mono bn-mono text-xs text-inkMuted">{t.demoBadge}</p>
@@ -116,7 +117,7 @@ export function DashboardPage() {
             <p className="font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
               {t.dashKpiReleased}
             </p>
-            <p className="font-mono text-3xl font-bold text-mint-verified tabular-nums">
+            <p className="font-mono bn-mono text-3xl font-bold text-mint-verified tabular-nums">
               {formatBDT(releasedTotal)}
             </p>
             <p className="font-mono bn-mono text-xs text-inkMuted">{t.dashZeroCommission}</p>
@@ -130,7 +131,7 @@ export function DashboardPage() {
           </h2>
 
           {loading ? (
-            <div className="bg-sheet border border-ink p-8 font-mono text-sm text-inkMuted">
+            <div className="bg-sheet border border-ink p-8 font-mono bn-mono text-sm text-inkMuted">
               {t.stateLoading}
             </div>
           ) : error ? (
@@ -161,27 +162,30 @@ export function DashboardPage() {
               {contracts.map((c) => {
                 const msList = c.milestones ?? [];
                 const releasedCount = msList.filter((m) => m.status === 'RELEASED').length;
+                const counterparty = isFreelancer
+                  ? c.clientName || c.clientEmail || '—'
+                  : c.freelancerName || '—';
                 return (
                   <Link
                     key={c.id}
-                    to={`${detailPrefix}/${c.id}`}
+                    to={`${detailPrefix}/${encodeURIComponent(c.id)}`}
                     className="block p-5 sm:p-6 hover:bg-paper/70 transition-colors"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="font-mono text-sm font-bold text-ink">
+                          <span className="font-mono bn-mono text-sm font-bold text-ink">
                             {c.contractNumber}
                           </span>
                           <StatusBadge status={c.status} />
                         </div>
                         <p className="text-sm text-inkMuted truncate max-w-xl">
-                          {isFreelancer ? c.clientName : c.freelancerName} — {c.terms}
+                          {counterparty} — {c.terms}
                         </p>
                       </div>
 
                       <div className="flex sm:flex-col items-baseline sm:items-end justify-between gap-1 shrink-0">
-                        <span className="font-mono text-xl font-bold text-ink tabular-nums">
+                        <span className="font-mono bn-mono text-xl font-bold text-ink tabular-nums">
                           {formatBDT(c.price)}
                         </span>
                         <span className="font-mono bn-mono text-[11px] text-inkMuted">

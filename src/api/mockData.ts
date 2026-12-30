@@ -156,6 +156,7 @@ export const INITIAL_MOCK_CONTRACTS: Contract[] = [
             milestoneId: 'ms-101-3',
             number: 1,
             note: 'Initial production bundle uploaded for review.',
+            revisionNote: 'Please refine mobile spacing on the summary footer and re-upload.',
             fileName: 'final-delivery-v1.pdf',
             decision: 'REVISION_REQUESTED',
             decidedAt: '2026-12-29T07:10:00.000Z',
@@ -328,7 +329,7 @@ export const INITIAL_MOCK_NOTIFICATIONS: NotificationItem[] = [
     userId: 'usr-client-01',
     message: 'Reminder: 7-day review window passed for SC-2026-102 · Responsive Build. Please review (no auto-release).',
     readAt: null,
-    dedupKey: 'rem-102-1-7d',
+    dedupKey: 'rem-ms-102-1-7d',
     createdAt: '2026-12-28T10:00:00.000Z',
   },
   {

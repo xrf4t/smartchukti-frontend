@@ -15,7 +15,7 @@ export function Footer({ isLanding = false }: FooterProps) {
     <footer className="bg-paper text-ink">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="font-mono text-ink font-semibold">{t.brandName}</span>
+          <span className="font-mono bn-mono text-ink font-semibold">{t.brandName}</span>
           <span>/</span>
           <span className="px-1.5 py-0.5 border border-ink/40 bg-amber text-ink font-semibold">
             {t.demoBadge}
@@ -35,7 +35,7 @@ export function Footer({ isLanding = false }: FooterProps) {
           <Link to="/safety" className="hover:text-ink">
             {t.navSafety}
           </Link>
-          <Link to="/verify/demo" className="hover:text-ink">
+          <Link to="/verify/sc-2026-101-verify" className="hover:text-ink">
             {t.navVerify}
           </Link>
         </div>

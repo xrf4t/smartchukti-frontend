@@ -12,7 +12,7 @@ Start: Wed 30 Dec 2026 · Deadline: Sun 3 Jan 2027, 10:00 AM (submit by 9:00 AM)
 - [x] Skills present in `.agents/skills/` (`project-rules`, `api-contract`, `halkhata-design`, `frontend-check`)
 - [x] `docs/API.md` created from `PLAN.md` (API, state machine, data model, verify flow)
 - [x] `docs/PROGRESS.md` created as task checklist
-- [ ] Confirm `PLAN.md` location (keep root `PLAN.md` or copy/move to `docs/PLAN.md`)
+- [x] `PLAN.md` located at `docs/PLAN.md`
 - [ ] Confirm `student-06` deployment mode with Nayeem (HTTPS domain vs HTTP + Vercel proxy vs private network)
 
 ---
@@ -26,7 +26,7 @@ Start: Wed 30 Dec 2026 · Deadline: Sun 3 Jan 2027, 10:00 AM (submit by 9:00 AM)
 - [x] Set up BN/EN translation files and visible `BN | EN` switcher
 - [x] Build core design tokens & reusable UI primitives (Cream `#F7F3EA`, Crimson `#8E1B1B`, Navy `#102B4E`, Ink `#141413`, Mint `#16A37A`, Amber `#F2B84B`)
 - [x] Build single API client (`src/api/client.ts`) with envelope parsing, error code mapping, `sessionStorage` JWT, `401` redirect, and `VITE_USE_MOCK` switch
-- [x] Build app layout, routing (16 routes), and role-based route guards (`FREELANCER`, `CLIENT`, `ADMIN`)
+- [x] Build app layout, routing (17 routes, including read-only `/admin/contracts/:id`), and role-based route guards (`FREELANCER`, `CLIENT`, `ADMIN`)
 - [x] Build `/login` and `/register` pages (no `ADMIN` registration; `DEMO_MODE` login clearly labeled)
 - [ ] **Day 1 gate:** Live login from Vercel to backend succeeds
 
@@ -63,9 +63,9 @@ Start: Wed 30 Dec 2026 · Deadline: Sun 3 Jan 2027, 10:00 AM (submit by 9:00 AM)
 - [x] Build `/admin/contracts`
 - [x] Build `/notifications` (list + mark as read)
 - [x] Build `/verify/:id` (public, privacy-safe, browser-side SHA-256 check → "Record found" vs "AUTHENTIC")
-- [x] Verify loading, empty, and error states on all 16 routes (static audit passed)
-- [x] Responsive audit at `380px` mobile width in a live browser — tested and passed (0 horizontal overflow) on `/`, `/login`, `/freelancer/dashboard`, and `/admin/overview` only (remaining routes not yet live-tested at `380px`)
-- [x] Verify zero CDN / external font / external API requests in live browser — all 50 captured requests targeted `localhost:5173` (capture cap 50; static grep also clean)
+- [x] Verify loading, empty, and error states on all routes (static audit passed)
+- [x] Responsive audit at `380px` mobile width in a live headless Chrome browser — tested and passed (0 horizontal overflow, 0 console errors, 0 uncaught exceptions) on all 17 routes (`/`, `/safety`, `/verify/sc-2026-101-verify`, `/login`, `/register`, `/freelancer/dashboard`, `/freelancer/contracts/new`, `/freelancer/contracts/cnt-101`, `/freelancer/contracts/cnt-102`, `/freelancer/payments`, `/client/dashboard`, `/client/contracts/cnt-101`, `/client/payments`, `/admin/overview`, `/admin/users`, `/admin/contracts`, `/admin/contracts/cnt-101`, `/notifications` for both Freelancer and Admin; BN checked on `/`, `/freelancer/contracts/cnt-101`, and `/admin/overview`)
+- [x] Verify zero CDN / external font / external API requests in live browser (0 external requests across the full 17-route headless Chrome pass; static grep also clean)
 - [x] Verify `DEMO / SIMULATED` labels everywhere applicable
 - [ ] **6:00 PM Feature Freeze** & record backup demo video
 

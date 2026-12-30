@@ -96,6 +96,7 @@ export interface Submission {
   milestoneId: string;
   number: number;
   note: string;
+  revisionNote?: string | null;
   link?: string | null;
   fileName?: string | null;
   filePath?: string | null;

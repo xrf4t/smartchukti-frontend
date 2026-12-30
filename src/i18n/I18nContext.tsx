@@ -17,8 +17,12 @@ const STORAGE_KEY = 'smartchukti_lang';
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
-    const saved = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
-    return saved === 'bn' || saved === 'en' ? saved : 'en';
+    try {
+      const saved = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
+      return saved === 'bn' || saved === 'en' ? saved : 'en';
+    } catch {
+      return 'en';
+    }
   });
 
   const t = lang === 'bn' ? bn : en;
@@ -27,7 +31,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
     document.body.classList.toggle('lang-bn', lang === 'bn');
     document.body.classList.toggle('lang-en', lang === 'en');
-    window.localStorage.setItem(STORAGE_KEY, lang);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage quota/privacy mode failures
+    }
   }, [lang]);
 
   const setLang = (next: Lang) => setLangState(next);

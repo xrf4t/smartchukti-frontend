@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiClientError, DEMO_MODE, USE_MOCK } from '../api/client';
-import { DEMO_ACCOUNTS } from '../api/mockData';
 import type { UserRole } from '../api/types';
 import { getHomePathForRole, useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
+import { formatApiError, localizeFieldError } from '../utils/errors';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 
@@ -18,42 +18,46 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [demoLoading, setDemoLoading] = useState<UserRole | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
 
   useEffect(() => {
     document.title = t.authLoginPageTitle;
   }, [t.authLoginPageTitle]);
 
-  const mapError = (err: unknown): string => {
-    if (err instanceof ApiClientError) {
-      return t.errCodes[err.code] || err.message || t.errCodes.UNKNOWN_ERROR;
-    }
-    return t.errCodes.UNKNOWN_ERROR;
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setFields({});
     setSubmitting(true);
     try {
       const user = await login({ email, password });
       navigate(getHomePathForRole(user.role), { replace: true });
     } catch (err) {
-      setError(mapError(err));
+      setError(formatApiError(err, t));
+      if (err instanceof ApiClientError && err.fields) {
+        setFields(err.fields);
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDemoLogin = async (role: UserRole) => {
-    const account = DEMO_ACCOUNTS.find((a) => a.user.role === role);
-    if (!account) return;
+    if (!USE_MOCK) return;
     setError(null);
+    setFields({});
     setDemoLoading(role);
     try {
+      const { DEMO_ACCOUNTS } = await import('../api/mockData');
+      const account = DEMO_ACCOUNTS.find((a) => a.user.role === role);
+      if (!account) return;
       const user = await login({ email: account.user.email, password: account.password });
       navigate(getHomePathForRole(user.role), { replace: true });
     } catch (err) {
-      setError(mapError(err));
+      setError(formatApiError(err, t));
+      if (err instanceof ApiClientError && err.fields) {
+        setFields(err.fields);
+      }
     } finally {
       setDemoLoading(null);
     }
@@ -106,6 +110,9 @@ export function LoginPage() {
                   placeholder={t.authEmailPlaceholder}
                   className="w-full bg-paper border border-ink px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink"
                 />
+                {fields.email && (
+                  <p className="text-xs text-stampRed">{localizeFieldError(fields.email, t)}</p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -125,6 +132,9 @@ export function LoginPage() {
                   placeholder={t.authPasswordPlaceholder}
                   className="w-full bg-paper border border-ink px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-ink"
                 />
+                {fields.password && (
+                  <p className="text-xs text-stampRed">{localizeFieldError(fields.password, t)}</p>
+                )}
               </div>
 
               <button
@@ -148,7 +158,7 @@ export function LoginPage() {
           </section>
 
           {/* One-Click Demo Login Panel */}
-          {DEMO_MODE && (
+          {DEMO_MODE && USE_MOCK ? (
             <section className="lg:col-span-6 bg-ink text-paper border border-ink p-6 sm:p-10 space-y-6">
               <div className="space-y-3 pb-5 border-b rule-dark-hairline">
                 <span className="inline-block px-2 py-0.5 bg-amber text-ink font-mono bn-mono text-[10px] font-semibold uppercase tracking-widest">
@@ -221,13 +231,18 @@ export function LoginPage() {
                 </button>
               </div>
 
-              {USE_MOCK && (
-                <p className="pt-3 border-t rule-dark-hairline font-mono bn-mono text-[11px] text-paper/60">
-                  {t.authMockModeNote}
-                </p>
-              )}
+              <p className="pt-3 border-t rule-dark-hairline font-mono bn-mono text-[11px] text-paper/60">
+                {t.authMockModeNote}
+              </p>
             </section>
-          )}
+          ) : DEMO_MODE ? (
+            <section className="lg:col-span-6 bg-sheet border border-ink p-6 sm:p-10 space-y-4">
+              <span className="inline-block px-2 py-0.5 bg-amber text-ink font-mono bn-mono text-[10px] font-semibold uppercase tracking-widest border border-ink/40">
+                {t.authDemoBadge}
+              </span>
+              <p className="text-sm text-inkMuted leading-relaxed">{t.authLiveDemoNote}</p>
+            </section>
+          ) : null}
         </div>
       </main>
 

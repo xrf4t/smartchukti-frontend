@@ -7,6 +7,7 @@ interface ConfirmModalProps {
   body: string;
   confirmLabel: string;
   cancelLabel: string;
+  error?: string | null;
   danger?: boolean;
   busy?: boolean;
   onConfirm: () => void;
@@ -19,6 +20,7 @@ export function ConfirmModal({
   body,
   confirmLabel,
   cancelLabel,
+  error = null,
   danger = false,
   busy = false,
   onConfirm,
@@ -55,6 +57,14 @@ export function ConfirmModal({
           </h3>
         </div>
         <p className="text-sm text-inkMuted leading-relaxed">{body}</p>
+        {error && (
+          <div
+            role="alert"
+            className="border border-stampRed bg-paper px-3 py-2 text-xs font-medium text-stampRed"
+          >
+            {error}
+          </div>
+        )}
         <div className="pt-2 flex flex-wrap justify-end gap-3">
           <button
             type="button"

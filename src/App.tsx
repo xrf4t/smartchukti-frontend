@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { I18nProvider } from './i18n/I18nContext';
+import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { AuthProvider } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { LandingPage } from './pages/LandingPage';
@@ -115,6 +115,14 @@ export function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/admin/contracts/:id"
+              element={
+                <ProtectedRoute allowedRoles={['ADMIN']}>
+                  <ContractDetailPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Shared authenticated route */}
             <Route
@@ -126,15 +134,17 @@ export function App() {
               }
             />
 
-            <Route
-              path="*"
-              element={<PlaceholderPage title="Page Not Found" routeLabel="404" />}
-            />
+            <Route path="*" element={<NotFoundRoute />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>
     </I18nProvider>
   );
+}
+
+function NotFoundRoute() {
+  const { t } = useI18n();
+  return <PlaceholderPage title={t.notFoundTitle} routeLabel="404" body={t.notFoundBody} />;
 }
 
 export default App;

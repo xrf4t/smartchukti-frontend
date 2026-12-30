@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ApiClientError, api } from '../api/client';
+import { api } from '../api/client';
 import type { LedgerEntry } from '../api/types';
 import { getHomePathForRole, useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n/I18nContext';
+import { formatDhakaDateTime } from '../utils/date';
+import { formatApiError } from '../utils/errors';
 import { formatBDT, sumAmounts } from '../utils/money';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -11,32 +13,32 @@ import { StatusBadge } from '../components/StatusBadge';
 
 export function PaymentsPage() {
   const { user } = useAuth();
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [entries, setEntries] = useState<LedgerEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [rawError, setRawError] = useState<unknown | null>(null);
+  const error = rawError !== null ? formatApiError(rawError, t) : null;
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setRawError(null);
     try {
       const data = await api.listMyPayments();
       setEntries(data);
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setError(t.errCodes[err.code] || err.message);
-      } else {
-        setError(t.errCodes.UNKNOWN_ERROR);
-      }
+      setRawError(err);
     } finally {
       setLoading(false);
     }
-  }, [t.errCodes]);
+  }, []);
 
   useEffect(() => {
     document.title = t.paymentsTitle;
+  }, [t.paymentsTitle]);
+
+  useEffect(() => {
     load();
-  }, [load, t.paymentsTitle]);
+  }, [load]);
 
   const fundedTotal = sumAmounts(
     entries.filter((e) => e.type === 'FUND').map((e) => e.amount),
@@ -79,7 +81,7 @@ export function PaymentsPage() {
             <p className="font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
               {t.paymentsTotalFunded}
             </p>
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-navy tabular-nums mt-1">
+            <p className="font-mono bn-mono text-2xl sm:text-3xl font-bold text-navy tabular-nums mt-1">
               {formatBDT(fundedTotal)}
             </p>
           </div>
@@ -87,7 +89,7 @@ export function PaymentsPage() {
             <p className="font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
               {t.paymentsTotalReleased}
             </p>
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-mint-verified tabular-nums mt-1">
+            <p className="font-mono bn-mono text-2xl sm:text-3xl font-bold text-mint-verified tabular-nums mt-1">
               {formatBDT(releasedTotal)}
             </p>
           </div>
@@ -95,7 +97,7 @@ export function PaymentsPage() {
             <p className="font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
               {t.paymentsTotalRefunded}
             </p>
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-crimson tabular-nums mt-1">
+            <p className="font-mono bn-mono text-2xl sm:text-3xl font-bold text-crimson tabular-nums mt-1">
               {formatBDT(refundedTotal)}
             </p>
           </div>
@@ -103,7 +105,7 @@ export function PaymentsPage() {
 
         {/* Ledger Table */}
         {loading ? (
-          <div className="bg-sheet border border-ink p-8 font-mono text-sm text-inkMuted">
+          <div className="bg-sheet border border-ink p-8 font-mono bn-mono text-sm text-inkMuted">
             {t.stateLoading}
           </div>
         ) : error ? (
@@ -123,13 +125,14 @@ export function PaymentsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto bg-sheet border border-ink">
-            <table className="w-full min-w-[560px] text-left border-collapse text-sm">
+            <table className="w-full min-w-[640px] text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-ink bg-paper font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted">
                   <th className="p-4">{t.paymentsColType}</th>
                   <th className="p-4">{t.paymentsColContract}</th>
                   <th className="p-4">{t.paymentsColMethod}</th>
                   <th className="p-4">{t.paymentsColTrxId}</th>
+                  <th className="p-4">{t.paymentsColDate}</th>
                   <th className="p-4 text-right">{t.paymentsColAmount}</th>
                 </tr>
               </thead>
@@ -140,12 +143,19 @@ export function PaymentsPage() {
                       <StatusBadge status={e.type} />
                     </td>
                     <td className="p-4">
-                      <p className="font-mono font-semibold text-ink">{e.contractNumber}</p>
-                      <p className="text-xs text-inkMuted">{e.milestoneTitle}</p>
+                      <p className="font-mono bn-mono font-semibold text-ink">
+                        {e.contractNumber || e.contractId}
+                      </p>
+                      <p className="text-xs text-inkMuted">
+                        {e.milestoneTitle || e.milestoneId}
+                      </p>
                     </td>
-                    <td className="p-4 font-mono text-xs text-inkMuted">{e.method}</td>
-                    <td className="p-4 font-mono text-xs text-ink">{e.trxId || '—'}</td>
-                    <td className="p-4 text-right font-mono font-semibold tabular-nums text-ink">
+                    <td className="p-4 font-mono bn-mono text-xs text-inkMuted">{e.method}</td>
+                    <td className="p-4 font-mono bn-mono text-xs text-ink">{e.trxId || '—'}</td>
+                    <td className="p-4 font-mono bn-mono text-xs text-inkMuted tabular-nums whitespace-nowrap">
+                      {formatDhakaDateTime(e.createdAt, lang)}
+                    </td>
+                    <td className="p-4 text-right font-mono bn-mono font-semibold tabular-nums text-ink">
                       {formatBDT(e.amount)}
                     </td>
                   </tr>

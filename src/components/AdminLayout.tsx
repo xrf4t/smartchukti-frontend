@@ -43,7 +43,7 @@ export function AdminLayout({ title, children }: AdminLayoutProps) {
             <button
               type="button"
               onClick={() => setNavOpen((v) => !v)}
-              className="lg:hidden font-mono text-xs border border-paper/45 px-2.5 py-1 text-paper cursor-pointer"
+              className="lg:hidden font-mono bn-mono text-xs border border-paper/45 px-2.5 py-1 text-paper cursor-pointer"
             >
               {navOpen ? t.mobileMenuClose : t.mobileMenuBtn}
             </button>
@@ -51,7 +51,7 @@ export function AdminLayout({ title, children }: AdminLayoutProps) {
 
           <nav
             className={`${navOpen ? 'flex' : 'hidden'} lg:flex flex-col py-3 px-2 space-y-1`}
-            aria-label="Admin Navigation"
+            aria-label={t.ariaAdminNav}
           >
             <NavLink to="/admin/overview" onClick={() => setNavOpen(false)} className={navClass}>
               {t.admNavOverview}
@@ -80,14 +80,14 @@ export function AdminLayout({ title, children }: AdminLayoutProps) {
         <div className="hidden lg:block px-4 py-4 border-t border-paper/20 space-y-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-mint border border-ink shrink-0" />
-            <span className="font-mono text-[11px] text-paper/95 font-medium truncate">
-              {user?.name} · {t.admRbacLabel}
+            <span className="font-mono bn-mono text-[11px] text-paper/95 font-medium truncate">
+              {user?.name || t.roleAdmin} · {t.admRbacLabel}
             </span>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full text-center border border-paper/50 py-1.5 font-mono text-xs hover:bg-paper hover:text-crimson transition-colors cursor-pointer"
+            className="w-full text-center border border-paper/50 py-1.5 font-mono bn-mono text-xs hover:bg-paper hover:text-crimson transition-colors cursor-pointer"
           >
             {t.navLogout}
           </button>
@@ -104,14 +104,14 @@ export function AdminLayout({ title, children }: AdminLayoutProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-2 py-1 bg-amber text-ink border border-ink/40 font-mono text-[10px] font-semibold uppercase tracking-widest">
+            <span className="px-2 py-1 bg-amber text-ink border border-ink/40 font-mono bn-mono text-[10px] font-semibold uppercase tracking-widest">
               {t.demoBadge}
             </span>
             <button
               type="button"
               onClick={toggleLang}
-              className="font-mono text-xs font-medium text-ink border border-ink/40 px-2 py-1 hover:border-ink cursor-pointer"
-              aria-label="Toggle language"
+              className="font-mono bn-mono text-xs font-medium text-ink border border-ink/40 px-2 py-1 hover:border-ink cursor-pointer"
+              aria-label={t.ariaToggleLang}
             >
               <span className={`px-1 ${lang === 'bn' ? 'bg-ink text-paper' : ''}`}>
                 {t.langPillBn}

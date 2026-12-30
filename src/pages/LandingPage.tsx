@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nContext';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -7,11 +7,21 @@ import { SamplePdfModal } from '../components/SamplePdfModal';
 
 export function LandingPage() {
   const { t } = useI18n();
+  const location = useLocation();
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
 
   useEffect(() => {
     document.title = t.pageTitle;
   }, [t.pageTitle]);
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.slice(1);
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [location.hash]);
 
   return (
     <div id="top" className="min-h-screen bg-paper text-ink">
@@ -39,9 +49,9 @@ export function LandingPage() {
                     <span>{t.heroLine1}</span>
                     <br />
                     {t.heroLine2Pre ? <span>{t.heroLine2Pre} </span> : null}
-                    <span className="relative inline-block px-1.5">
+                    <span className="relative isolate inline-block px-1.5">
                       <svg
-                        className="absolute -inset-x-1.5 bottom-1 sm:bottom-2 w-[calc(100%+12px)] h-[44%] -z-10 pointer-events-none"
+                        className="absolute -inset-x-1.5 bottom-1 sm:bottom-2 w-[calc(100%+12px)] h-[44%] z-0 pointer-events-none"
                         viewBox="0 0 220 56"
                         preserveAspectRatio="none"
                         aria-hidden="true"
@@ -109,7 +119,7 @@ export function LandingPage() {
                       <p className="font-mono bn-mono text-[10px] uppercase tracking-[0.16em] text-inkMuted">
                         {t.sheetDocType}
                       </p>
-                      <p className="font-mono text-base font-semibold text-ink mt-0.5">
+                      <p className="font-mono bn-mono text-base font-semibold text-ink mt-0.5">
                         {t.contractId}
                       </p>
                     </div>
@@ -117,7 +127,7 @@ export function LandingPage() {
                       <p className="font-mono bn-mono text-[10px] uppercase tracking-[0.16em] text-inkMuted">
                         {t.sheetTotalLabel}
                       </p>
-                      <p className="font-mono text-xl font-semibold text-ink tabular-nums mt-0.5">
+                      <p className="font-mono bn-mono text-xl font-semibold text-ink tabular-nums mt-0.5">
                         {t.sheetTotalVal}
                       </p>
                     </div>
@@ -175,9 +185,9 @@ export function LandingPage() {
                   <div className="divide-y rule-hairline">
                     <div className="px-5 sm:px-6 py-5 flex items-center justify-between gap-4">
                       <div>
-                        <p className="font-mono text-[10px] text-inkMuted">{t.ms1Id}</p>
+                        <p className="font-mono bn-mono text-[10px] text-inkMuted">{t.ms1Id}</p>
                         <p className="text-base font-semibold text-ink mt-0.5">{t.ms1Title}</p>
-                        <p className="font-mono text-sm font-medium text-ink tabular-nums mt-0.5">
+                        <p className="font-mono bn-mono text-sm font-medium text-ink tabular-nums mt-0.5">
                           {t.ms1Amt}
                         </p>
                       </div>
@@ -188,9 +198,9 @@ export function LandingPage() {
 
                     <div className="px-5 sm:px-6 py-5 flex items-center justify-between gap-4">
                       <div>
-                        <p className="font-mono text-[10px] text-inkMuted">{t.ms2Id}</p>
+                        <p className="font-mono bn-mono text-[10px] text-inkMuted">{t.ms2Id}</p>
                         <p className="text-base font-semibold text-ink mt-0.5">{t.ms2Title}</p>
-                        <p className="font-mono text-sm font-medium text-ink tabular-nums mt-0.5">
+                        <p className="font-mono bn-mono text-sm font-medium text-ink tabular-nums mt-0.5">
                           {t.ms2Amt}
                         </p>
                       </div>
@@ -204,9 +214,9 @@ export function LandingPage() {
                     <div className="px-5 sm:px-6 py-5 space-y-3">
                       <div className="flex items-center justify-between gap-4">
                         <div>
-                          <p className="font-mono text-[10px] text-inkMuted">{t.ms3Id}</p>
+                          <p className="font-mono bn-mono text-[10px] text-inkMuted">{t.ms3Id}</p>
                           <p className="text-base font-semibold text-ink mt-0.5">{t.ms3Title}</p>
-                          <p className="font-mono text-sm font-medium text-ink tabular-nums mt-0.5">
+                          <p className="font-mono bn-mono text-sm font-medium text-ink tabular-nums mt-0.5">
                             {t.ms3Amt}
                           </p>
                         </div>
@@ -344,7 +354,7 @@ export function LandingPage() {
                 <div className="bg-sheet border border-ink/30 p-4 font-mono bn-mono text-[11px] space-y-2">
                   <div className="flex items-center justify-between text-inkMuted">
                     <span>{t.frag3Label}</span>
-                    <span className="font-mono">{t.ms2Id}</span>
+                    <span className="font-mono bn-mono">{t.ms2Id}</span>
                   </div>
                   <p className="text-ink font-semibold truncate">{t.frag3File}</p>
                   <div className="flex items-center justify-between pt-2 border-t rule-hairline">
@@ -377,11 +387,11 @@ export function LandingPage() {
                   </div>
                   <div className="flex justify-between pt-2 border-t rule-hairline text-ink">
                     <span>{t.frag4Received}</span>
-                    <span className="font-mono font-semibold tabular-nums">{t.ms1Amt}</span>
+                    <span className="font-mono bn-mono font-semibold tabular-nums">{t.ms1Amt}</span>
                   </div>
                   <div className="flex justify-between text-inkMuted">
                     <span>{t.frag4Commission}</span>
-                    <span className="font-mono bg-mint text-ink font-semibold px-1 tabular-nums">
+                    <span className="font-mono bn-mono bg-mint text-ink font-semibold px-1 tabular-nums">
                       {t.recSmartFeeVal}
                     </span>
                   </div>
@@ -426,7 +436,7 @@ export function LandingPage() {
                     <div className="py-5 space-y-3 text-xs sm:text-sm">
                       <div className="flex justify-between gap-2">
                         <span className="text-inkMuted">{t.recContract}</span>
-                        <span className="font-mono text-ink tabular-nums">{t.sheetTotalVal}</span>
+                        <span className="font-mono bn-mono text-ink tabular-nums">{t.sheetTotalVal}</span>
                       </div>
                       <div className="flex justify-between gap-2">
                         <span className="text-inkMuted">{t.recBilingual}</span>
@@ -434,7 +444,7 @@ export function LandingPage() {
                       </div>
                       <div className="flex justify-between gap-2 pt-3 receipt-divider">
                         <span className="font-semibold text-ink">{t.recSmartFeeLabel}</span>
-                        <span className="font-mono font-bold bg-mint text-ink px-1.5 tabular-nums">
+                        <span className="font-mono bn-mono font-bold bg-mint text-ink px-1.5 tabular-nums">
                           {t.recSmartFeeVal}
                         </span>
                       </div>
@@ -445,7 +455,7 @@ export function LandingPage() {
                     <span className="text-xs uppercase tracking-wider font-semibold text-ink">
                       {t.recYouKeep}
                     </span>
-                    <span className="font-mono text-2xl sm:text-3xl font-semibold text-ink tabular-nums">
+                    <span className="font-mono bn-mono text-2xl sm:text-3xl font-semibold text-ink tabular-nums">
                       {t.sheetTotalVal}
                     </span>
                   </div>
@@ -471,7 +481,7 @@ export function LandingPage() {
                     <div className="py-5 space-y-3 text-xs sm:text-sm">
                       <div className="flex justify-between gap-2">
                         <span className="text-inkMuted">{t.recJobValue}</span>
-                        <span className="font-mono text-ink tabular-nums">{t.sheetTotalVal}</span>
+                        <span className="font-mono bn-mono text-ink tabular-nums">{t.sheetTotalVal}</span>
                       </div>
                       <div className="flex justify-between gap-2">
                         <span className="text-inkMuted">{t.recBilingualMarket}</span>
@@ -479,7 +489,7 @@ export function LandingPage() {
                       </div>
                       <div className="flex justify-between gap-2 pt-3 receipt-divider">
                         <span className="font-semibold text-stampRed">{t.recMarketFeeLabel}</span>
-                        <span className="font-mono font-bold text-stampRed tabular-nums">
+                        <span className="font-mono bn-mono font-bold text-stampRed tabular-nums">
                           {t.recMarketFeeVal}
                         </span>
                       </div>
@@ -490,7 +500,7 @@ export function LandingPage() {
                     <span className="text-xs uppercase tracking-wider font-semibold text-inkMuted">
                       {t.recYouKeep}
                     </span>
-                    <span className="font-mono text-2xl sm:text-3xl font-semibold text-inkMuted tabular-nums">
+                    <span className="font-mono bn-mono text-2xl sm:text-3xl font-semibold text-inkMuted tabular-nums">
                       {t.recMarketNet}
                     </span>
                   </div>
@@ -527,7 +537,7 @@ export function LandingPage() {
               <article className="bg-sheet border border-ink p-6 sm:p-10 lg:p-12 space-y-6">
                 <div className="flex items-center justify-between gap-2 pb-4 border-b rule-hairline font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
                   <span>{t.pdfPageHeader}</span>
-                  <span className="font-mono">{t.contractId}</span>
+                  <span className="font-mono bn-mono">{t.contractId}</span>
                 </div>
 
                 <div className="space-y-3">
@@ -542,19 +552,19 @@ export function LandingPage() {
                 <div className="border-t border-b border-ink divide-y rule-hairline text-sm">
                   <div className="py-3 flex justify-between gap-2">
                     <span className="font-semibold text-ink">{t.pdfRow1}</span>
-                    <span className="font-mono tabular-nums text-ink">{t.ms1Amt}</span>
+                    <span className="font-mono bn-mono tabular-nums text-ink">{t.ms1Amt}</span>
                   </div>
                   <div className="py-3 flex justify-between gap-2">
                     <span className="font-semibold text-ink">{t.pdfRow2}</span>
-                    <span className="font-mono tabular-nums text-ink">{t.ms2Amt}</span>
+                    <span className="font-mono bn-mono tabular-nums text-ink">{t.ms2Amt}</span>
                   </div>
                   <div className="py-3 flex justify-between gap-2">
                     <span className="font-semibold text-ink">{t.pdfRow3}</span>
-                    <span className="font-mono tabular-nums text-ink">{t.ms3Amt}</span>
+                    <span className="font-mono bn-mono tabular-nums text-ink">{t.ms3Amt}</span>
                   </div>
                   <div className="py-3 flex justify-between gap-2 bg-paper/70 px-2 font-bold text-ink">
                     <span>{t.pdfRowTotal}</span>
-                    <span className="font-mono tabular-nums">{t.sheetTotalVal}</span>
+                    <span className="font-mono bn-mono tabular-nums">{t.sheetTotalVal}</span>
                   </div>
                 </div>
 
@@ -602,7 +612,7 @@ export function LandingPage() {
                 <div className="md:col-span-3 font-mono bn-mono text-paper/65 tabular-nums">
                   {t.ledgerTime1}
                 </div>
-                <div className="md:col-span-2 font-mono text-paper font-semibold">{t.contractId}</div>
+                <div className="md:col-span-2 font-mono bn-mono text-paper font-semibold">{t.contractId}</div>
                 <div className="md:col-span-5 text-paper/90">{t.ledgerRow1}</div>
                 <div className="md:col-span-2 md:text-right">
                   <span className="inline-block px-2 py-0.5 border border-paper/40 text-paper text-[11px] uppercase">
@@ -615,7 +625,7 @@ export function LandingPage() {
                 <div className="md:col-span-3 font-mono bn-mono text-paper/65 tabular-nums">
                   {t.ledgerTime2}
                 </div>
-                <div className="md:col-span-2 font-mono text-paper font-semibold">{t.ms1Id}</div>
+                <div className="md:col-span-2 font-mono bn-mono text-paper font-semibold">{t.ms1Id}</div>
                 <div className="md:col-span-5 text-paper/90">{t.ledgerRow2}</div>
                 <div className="md:col-span-2 md:text-right">
                   <span className="inline-block px-2 py-0.5 bg-stampRed text-paper text-[11px] font-semibold uppercase">
@@ -628,7 +638,7 @@ export function LandingPage() {
                 <div className="md:col-span-3 font-mono bn-mono text-paper/65 tabular-nums">
                   {t.ledgerTime3}
                 </div>
-                <div className="md:col-span-2 font-mono text-paper font-semibold">{t.ms2Id}</div>
+                <div className="md:col-span-2 font-mono bn-mono text-paper font-semibold">{t.ms2Id}</div>
                 <div className="md:col-span-5 text-paper/90">{t.ledgerRow3}</div>
                 <div className="md:col-span-2 md:text-right">
                   <span className="inline-block px-2 py-0.5 bg-mint text-ink text-[11px] font-semibold uppercase">
