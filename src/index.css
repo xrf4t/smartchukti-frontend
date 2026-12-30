@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #F4F1EA;
+  --color-cream: #F7F3EA;
+  --color-sheet: #FAF8F3;
+  --color-ink: #111111;
+  --color-ink-halkhata: #141413;
+  --color-inkMuted: #4A4843;
+  --color-mint: #22F59A;
+  --color-mint-verified: #16A37A;
+  --color-stampRed: #E5482F;
+  --color-crimson: #8E1B1B;
+  --color-navy: #102B4E;
+  --color-amber: #F2B84B;
+
+  --font-condensed: "Barlow Condensed", "Hind Siliguri", sans-serif;
+  --font-sans: "Inter", "Hind Siliguri", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Hind Siliguri", ui-monospace, monospace;
+  --font-banglaDisplay: "Noto Serif Bengali", "Hind Siliguri", serif;
+  --font-banglaSans: "Hind Siliguri", "Inter", sans-serif;
+}
+
+:root {
+  --paper: #F4F1EA;
+  --sheet: #FAF8F3;
+  --ink: #111111;
+  --mint: #22F59A;
+  --stamp-red: #E5482F;
+  --crimson: #8E1B1B;
+  --navy: #102B4E;
+  --amber: #F2B84B;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", "Hind Siliguri", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.lang-bn {
+  font-family: "Hind Siliguri", "Inter", system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+body.lang-bn .editorial-h1 {
+  font-family: "Noto Serif Bengali", "Hind Siliguri", serif;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  line-height: 1.26;
+  font-size: clamp(2.6rem, 5.2vw, 4.65rem);
+  font-weight: 700;
+}
+
+body.lang-bn .editorial-h2 {
+  font-family: "Noto Serif Bengali", "Hind Siliguri", serif;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.3;
+  font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  font-weight: 700;
+}
+
+body.lang-bn .editorial-h3 {
+  font-family: "Hind Siliguri", "Noto Serif Bengali", sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.32;
+}
+
+body.lang-bn .editorial-cta-lg {
+  font-family: "Hind Siliguri", sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.25;
+  font-size: 1.5rem;
+}
+
+body.lang-bn .bn-mono {
+  font-family: "Hind Siliguri", "IBM Plex Mono", sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-hairline {
+  border-color: rgba(17, 17, 17, 0.22);
+}
+
+.rule-dark-hairline {
+  border-color: rgba(244, 241, 234, 0.22);
+}
+
+.ink-stamp {
+  display: inline-block;
+  color: #E5482F;
+  border: 2px solid #E5482F;
+  outline: 1px solid #E5482F;
+  outline-offset: -4px;
+  padding: 2px 8px;
+  font-family: "IBM Plex Mono", "Hind Siliguri", monospace;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  line-height: 1.35;
+}
+
+body.lang-bn .ink-stamp {
+  font-family: "Hind Siliguri", sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 12px;
+  padding: 3px 9px;
+}
+
+.receipt-divider {
+  border-top: 1px dashed rgba(17, 17, 17, 0.35);
+}
+
+.btn-editorial-mint {
+  background-color: #22F59A;
+  color: #111111;
+  border: 1px solid #111111;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.btn-editorial-mint:hover {
+  background-color: #111111;
+  color: #22F59A;
+}
+
+.btn-editorial-outline {
+  background-color: transparent;
+  color: #111111;
+  border: 1px solid #111111;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.btn-editorial-outline:hover {
+  background-color: #111111;
+  color: #F4F1EA;
+}
+
+.btn-dark-mint {
+  background-color: #22F59A;
+  color: #111111;
+  border: 1px solid #22F59A;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.btn-dark-mint:hover {
+  background-color: #F4F1EA;
+  border-color: #F4F1EA;
+  color: #111111;
+}

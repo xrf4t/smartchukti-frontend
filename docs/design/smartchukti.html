@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartChukti</title>
+  <meta name="description" content="SmartChukti" />
+
+  <!-- Google Fonts: Barlow Condensed, Inter, IBM Plex Mono, Hind Siliguri & Noto Serif Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F4F1EA',
+            sheet: '#FAF8F3',
+            ink: '#111111',
+            inkMuted: '#4A4843',
+            mint: '#22F59A',
+            stampRed: '#E5482F',
+          },
+          fontFamily: {
+            condensed: ['"Barlow Condensed"', '"Hind Siliguri"', 'sans-serif'],
+            sans: ['"Inter"', '"Hind Siliguri"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', '"Hind Siliguri"', 'ui-monospace', 'monospace'],
+            banglaDisplay: ['"Noto Serif Bengali"', '"Hind Siliguri"', 'serif'],
+            banglaSans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --paper: #F4F1EA;
+      --sheet: #FAF8F3;
+      --ink: #111111;
+      --mint: #22F59A;
+      --stamp-red: #E5482F;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.lang-bn {
+      font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+      line-height: 1.65;
+    }
+
+    body.lang-bn .editorial-h1 {
+      font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+      text-transform: none;
+      letter-spacing: -0.01em;
+      line-height: 1.26;
+      font-size: clamp(2.8rem, 5.2vw, 4.65rem);
+      font-weight: 700;
+    }
+
+    body.lang-bn .editorial-h2 {
+      font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.3;
+      font-size: clamp(2rem, 3.6vw, 3.1rem);
+      font-weight: 700;
+    }
+
+    body.lang-bn .editorial-h3 {
+      font-family: 'Hind Siliguri', 'Noto Serif Bengali', sans-serif;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.32;
+    }
+
+    body.lang-bn .editorial-cta-lg {
+      font-family: 'Hind Siliguri', sans-serif;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.25;
+      font-size: 1.5rem;
+    }
+
+    body.lang-bn .bn-mono {
+      font-family: 'Hind Siliguri', 'IBM Plex Mono', sans-serif;
+      letter-spacing: 0.01em;
+      text-transform: none;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rule-hairline {
+      border-color: rgba(17, 17, 17, 0.22);
+    }
+
+    .rule-dark-hairline {
+      border-color: rgba(244, 241, 234, 0.22);
+    }
+
+    .ink-stamp {
+      display: inline-block;
+      color: #E5482F;
+      border: 2px solid #E5482F;
+      outline: 1px solid #E5482F;
+      outline-offset: -4px;
+      padding: 2px 8px;
+      font-family: 'IBM Plex Mono', 'Hind Siliguri', monospace;
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(-6deg);
+      line-height: 1.35;
+    }
+
+    body.lang-bn .ink-stamp {
+      font-family: 'Hind Siliguri', sans-serif;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      font-size: 12px;
+      padding: 3px 9px;
+    }
+
+    .receipt-divider {
+      border-top: 1px dashed rgba(17, 17, 17, 0.35);
+    }
+
+    .btn-editorial-mint {
+      background-color: #22F59A;
+      color: #111111;
+      border: 1px solid #111111;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .btn-editorial-mint:hover {
+      background-color: #111111;
+      color: #22F59A;
+    }
+
+    .btn-editorial-outline {
+      background-color: transparent;
+      color: #111111;
+      border: 1px solid #111111;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .btn-editorial-outline:hover {
+      background-color: #111111;
+      color: #F4F1EA;
+    }
+
+    .btn-dark-mint {
+      background-color: #22F59A;
+      color: #111111;
+      border: 1px solid #22F59A;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .btn-dark-mint:hover {
+      background-color: #F4F1EA;
+      border-color: #F4F1EA;
+      color: #111111;
+    }
+  </style>
+</head>
+<body class="lang-en min-h-screen bg-paper text-ink selection:bg-mint selection:text-ink">
+
+  <!-- ===================== FULL-WIDTH FLAT NAVBAR (ONE HAIRLINE BELOW) ===================== -->
+  <header class="sticky top-0 z-40 w-full bg-paper border-b border-ink">
+    <div class="max-w-[1440px] mx-auto px-6 lg:px-10 h-16 grid grid-cols-12 items-center">
+      <!-- Left: Brand -->
+      <div class="col-span-5 lg:col-span-3 flex items-center gap-3">
+        <a href="#top" class="font-condensed text-2xl font-extrabold tracking-tight text-ink focus-visible:outline-none focus-visible:underline" data-i18n="brandName"></a>
+        <span class="hidden xl:inline-block font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted border-l border-ink/25 pl-3" data-i18n="navLocation"></span>
+      </div>
+
+      <!-- Center: Nav Links -->
+      <nav class="hidden lg:flex lg:col-span-5 items-center justify-center gap-8 text-sm font-medium text-ink" aria-label="Primary">
+        <a href="#workflow" class="hover:underline underline-offset-4" data-i18n="navWorkflow"></a>
+        <a href="#contracts" class="hover:underline underline-offset-4" data-i18n="navContracts"></a>
+        <a href="#compare" class="hover:underline underline-offset-4" data-i18n="navCompare"></a>
+        <a href="#safety" class="hover:underline underline-offset-4" data-i18n="navSafety"></a>
+      </nav>
+
+      <!-- Right: Language Toggle, Login, Start Free, Mobile Menu Button -->
+      <div class="col-span-7 lg:col-span-4 flex items-center justify-end gap-2.5 sm:gap-4">
+        <button
+          type="button"
+          id="langToggleBtn"
+          class="font-mono bn-mono text-xs font-medium tracking-wider text-ink border border-ink/30 px-2.5 py-1.5 hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink cursor-pointer"
+          aria-label="Toggle language"
+        >
+          <span id="pillBn" class="px-1" data-i18n="langPillBn"></span>
+          <span class="text-ink/35">|</span>
+          <span id="pillEn" class="px-1" data-i18n="langPillEn"></span>
+        </button>
+
+        <button
+          type="button"
+          data-open-modal="login"
+          class="hidden sm:inline-block text-sm font-medium text-ink hover:underline underline-offset-4 focus-visible:outline-none focus-visible:underline cursor-pointer"
+          data-i18n="navLogin"
+        ></button>
+
+        <button
+          type="button"
+          data-open-modal="start"
+          class="hidden sm:inline-block btn-editorial-mint px-4 py-1.5 text-xs sm:text-sm font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink cursor-pointer"
+          data-i18n="navStartFree"
+        ></button>
+
+        <button
+          type="button"
+          id="mobileMenuBtn"
+          class="lg:hidden font-mono bn-mono text-xs font-semibold text-ink border border-ink px-2.5 py-1.5 hover:bg-ink hover:text-paper cursor-pointer"
+          aria-controls="mobileMenu"
+          aria-expanded="false"
+          data-i18n="mobileMenuBtn"
+        ></button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-sheet border-t border-ink px-6 py-5 space-y-4">
+      <nav class="flex flex-col divide-y rule-hairline text-sm font-medium text-ink">
+        <a href="#workflow" class="mobile-nav-link py-2.5" data-i18n="navWorkflow"></a>
+        <a href="#contracts" class="mobile-nav-link py-2.5" data-i18n="navContracts"></a>
+        <a href="#compare" class="mobile-nav-link py-2.5" data-i18n="navCompare"></a>
+        <a href="#safety" class="mobile-nav-link py-2.5" data-i18n="navSafety"></a>
+      </nav>
+      <div class="pt-2 flex items-center gap-3">
+        <button
+          type="button"
+          data-open-modal="login"
+          class="flex-1 btn-editorial-outline py-2.5 text-sm font-semibold cursor-pointer"
+          data-i18n="navLogin"
+        ></button>
+        <button
+          type="button"
+          data-open-modal="start"
+          class="flex-1 btn-editorial-mint py-2.5 text-sm font-semibold cursor-pointer"
+          data-i18n="navStartFree"
+        ></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===================== SECTION 1: HERO (STRICT 12-COL ASYMMETRIC GRID) ===================== -->
+    <section class="border-b border-ink">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+
+          <!-- LEFT 7 COLUMNS -->
+          <div class="lg:col-span-7 py-12 lg:py-20 lg:pr-12 lg:border-r rule-hairline flex flex-col justify-between gap-10">
+            <div class="space-y-7">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b rule-hairline font-mono bn-mono text-[11px] uppercase tracking-[0.14em] text-inkMuted">
+                <span data-i18n="heroIndex"></span>
+                <span data-i18n="heroRegion"></span>
+              </div>
+
+              <h1 class="editorial-h1 font-condensed text-[64px] sm:text-[84px] xl:text-[104px] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-ink">
+                <span data-i18n="heroLine1"></span><br />
+                <span id="heroLine2PreWrap" data-i18n="heroLine2Pre"></span>
+                <span class="relative inline-block px-1.5">
+                  <svg
+                    class="absolute -inset-x-1.5 bottom-1 sm:bottom-2 w-[calc(100%+12px)] h-[44%] -z-10 pointer-events-none"
+                    viewBox="0 0 220 56"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 34 C 38 14, 96 10, 152 14 C 184 16, 206 18, 217 24 L 213 48 C 174 44, 114 49, 54 47 C 28 46, 12 48, 2 44 Z"
+                      fill="#22F59A"
+                    />
+                  </svg>
+                  <span class="relative z-10" data-i18n="heroHighlight"></span>
+                </span><span data-i18n="heroLine2Post"></span><br />
+                <span data-i18n="heroLine3"></span>
+              </h1>
+
+              <!-- Hero Support Line: visible in BN mode only, hidden cleanly in EN mode -->
+              <p
+                id="heroSupportLine"
+                class="hidden font-banglaDisplay text-2xl sm:text-3xl font-semibold text-ink leading-[1.45]"
+                data-i18n="heroSupportLine"
+              ></p>
+
+              <p class="text-base sm:text-lg text-inkMuted max-w-xl leading-relaxed" data-i18n="heroSubtitle"></p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  data-open-modal="start"
+                  class="btn-editorial-mint px-7 py-3.5 text-sm sm:text-base font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink cursor-pointer"
+                  data-i18n="ctaCreateContract"
+                ></button>
+
+                <a
+                  href="#workflow"
+                  class="btn-editorial-outline px-7 py-3.5 text-sm sm:text-base font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+                  data-i18n="ctaExploreFlow"
+                ></a>
+              </div>
+            </div>
+
+            <div class="pt-6 border-t rule-hairline grid grid-cols-3 gap-4 font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted">
+              <div>
+                <span class="block text-ink font-semibold" data-i18n="metaFeeVal"></span>
+                <span data-i18n="metaFeeLabel"></span>
+              </div>
+              <div>
+                <span class="block text-ink font-semibold" data-i18n="metaLangVal"></span>
+                <span data-i18n="metaLangLabel"></span>
+              </div>
+              <div>
+                <span class="block text-ink font-semibold" data-i18n="metaLogVal"></span>
+                <span data-i18n="metaLogLabel"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT 5 COLUMNS: TALL CONTRACT SHEET SC-2026-101 -->
+          <div class="lg:col-span-5 py-12 lg:py-16 lg:pl-10 flex flex-col justify-center">
+            <div class="bg-sheet border border-ink">
+              <div class="px-6 py-4 border-b border-ink flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-mono bn-mono text-[10px] uppercase tracking-[0.16em] text-inkMuted" data-i18n="sheetDocType"></p>
+                  <p class="font-mono text-base font-semibold text-ink mt-0.5" data-i18n="contractId"></p>
+                </div>
+                <div class="text-right">
+                  <p class="font-mono bn-mono text-[10px] uppercase tracking-[0.16em] text-inkMuted" data-i18n="sheetTotalLabel"></p>
+                  <p class="font-mono text-xl font-semibold text-ink tabular-nums mt-0.5" data-i18n="sheetTotalVal"></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 border-b rule-hairline">
+                <div class="p-5 border-r rule-hairline">
+                  <p class="font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted" data-i18n="sigFreelancerRole"></p>
+                  <p class="text-sm font-semibold text-ink mt-0.5" data-i18n="sigFreelancerName"></p>
+                  <svg class="w-24 h-7 mt-2 text-ink" viewBox="0 0 120 34" fill="none" aria-hidden="true">
+                    <path d="M4 26 C 14 6, 22 6, 26 24 C 30 16, 38 14, 46 22 C 56 12, 68 18, 84 16 C 96 14, 108 18, 114 15" stroke="#111111" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                  <p class="font-mono bn-mono text-[10px] text-inkMuted mt-1" data-i18n="sigDate"></p>
+                </div>
+
+                <div class="p-5">
+                  <p class="font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted" data-i18n="sigClientRole"></p>
+                  <p class="text-sm font-semibold text-ink mt-0.5" data-i18n="sigClientName"></p>
+                  <svg class="w-24 h-7 mt-2 text-ink" viewBox="0 0 120 34" fill="none" aria-hidden="true">
+                    <path d="M6 22 C 18 28, 28 8, 38 16 C 46 22, 54 12, 66 20 C 78 26, 94 10, 112 18" stroke="#111111" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                  <p class="font-mono bn-mono text-[10px] text-inkMuted mt-1" data-i18n="sigDate"></p>
+                </div>
+              </div>
+
+              <div class="px-6 py-2.5 border-b rule-hairline bg-paper/60 flex items-center justify-between font-mono bn-mono text-[10px] uppercase tracking-[0.14em] text-inkMuted">
+                <span data-i18n="sheetColMilestone"></span>
+                <span data-i18n="sheetColStatus"></span>
+              </div>
+
+              <div class="divide-y rule-hairline">
+                <div class="px-6 py-5 flex items-center justify-between gap-4">
+                  <div>
+                    <p class="font-mono text-[10px] text-inkMuted" data-i18n="ms1Id"></p>
+                    <p class="text-base font-semibold text-ink mt-0.5" data-i18n="ms1Title"></p>
+                    <p class="font-mono text-sm font-medium text-ink tabular-nums mt-0.5" data-i18n="ms1Amt"></p>
+                  </div>
+                  <div class="shrink-0">
+                    <span class="ink-stamp" data-i18n="ms1Stamp"></span>
+                  </div>
+                </div>
+
+                <div class="px-6 py-5 flex items-center justify-between gap-4">
+                  <div>
+                    <p class="font-mono text-[10px] text-inkMuted" data-i18n="ms2Id"></p>
+                    <p class="text-base font-semibold text-ink mt-0.5" data-i18n="ms2Title"></p>
+                    <p class="font-mono text-sm font-medium text-ink tabular-nums mt-0.5" data-i18n="ms2Amt"></p>
+                  </div>
+                  <div class="shrink-0">
+                    <span class="inline-block font-mono bn-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 bg-mint text-ink border border-ink" data-i18n="ms2Status"></span>
+                  </div>
+                </div>
+
+                <div class="px-6 py-5 space-y-3">
+                  <div class="flex items-center justify-between gap-4">
+                    <div>
+                      <p class="font-mono text-[10px] text-inkMuted" data-i18n="ms3Id"></p>
+                      <p class="text-base font-semibold text-ink mt-0.5" data-i18n="ms3Title"></p>
+                      <p class="font-mono text-sm font-medium text-ink tabular-nums mt-0.5" data-i18n="ms3Amt"></p>
+                    </div>
+                    <div class="shrink-0">
+                      <span class="inline-block font-mono bn-mono text-xs font-semibold uppercase tracking-wider px-2.5 py-1 border border-stampRed text-stampRed" data-i18n="ms3Status"></span>
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-dashed border-ink/25 flex items-center justify-between gap-2 font-mono bn-mono text-[11px]">
+                    <span class="text-stampRed font-medium" data-i18n="marginNote"></span>
+                    <span class="text-inkMuted tabular-nums" data-i18n="marginDate"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-6 py-3.5 border-t border-ink bg-paper flex items-center justify-between font-mono bn-mono text-xs">
+                <span class="text-inkMuted" data-i18n="sheetFooterNote"></span>
+                <a href="#contracts" class="font-semibold text-ink underline underline-offset-4 hover:bg-mint px-1" data-i18n="sheetInspectBtn"></a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 2: DRAFT → SIGN → PROOF → PAID ===================== -->
+    <section id="workflow" class="border-b border-ink">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-10 py-16 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 pb-10 border-b rule-hairline gap-4 items-end">
+          <div class="lg:col-span-7">
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-[0.16em] text-inkMuted mb-3" data-i18n="sec2Index"></p>
+            <h2 class="editorial-h2 font-condensed text-5xl sm:text-6xl font-extrabold uppercase tracking-tight leading-[0.95] text-ink" data-i18n="sec2Title"></h2>
+          </div>
+          <div class="lg:col-span-5">
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed" data-i18n="sec2Sub"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-b rule-hairline">
+          <!-- Column 01 -->
+          <div class="py-8 lg:pr-6 md:border-r rule-hairline flex flex-col justify-between gap-6">
+            <div>
+              <div class="flex items-baseline justify-between mb-3">
+                <span class="font-mono bn-mono text-xs font-semibold text-inkMuted" data-i18n="num01"></span>
+                <span class="font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted" data-i18n="stepTag1"></span>
+              </div>
+              <h3 class="editorial-h3 font-condensed text-3xl font-bold uppercase text-ink" data-i18n="step1Title"></h3>
+              <p class="text-sm text-inkMuted mt-2 leading-relaxed" data-i18n="step1Desc"></p>
+            </div>
+            <div class="bg-sheet border border-ink/30 p-4 font-mono bn-mono text-[11px] space-y-2">
+              <div class="flex justify-between pb-1.5 border-b rule-hairline text-inkMuted">
+                <span data-i18n="frag1ColItem"></span>
+                <span data-i18n="frag1ColBdt"></span>
+              </div>
+              <div class="flex justify-between text-ink">
+                <span data-i18n="frag1Row1"></span>
+                <span class="tabular-nums" data-i18n="ms1Amt"></span>
+              </div>
+              <div class="flex justify-between text-ink">
+                <span data-i18n="frag1Row2"></span>
+                <span class="tabular-nums" data-i18n="ms2Amt"></span>
+              </div>
+              <div class="pt-1.5 border-t border-dashed border-ink/25 text-ink font-semibold" data-i18n="frag1Add"></div>
+            </div>
+          </div>
+
+          <!-- Column 02 -->
+          <div class="py-8 md:pl-6 lg:px-6 lg:border-r rule-hairline flex flex-col justify-between gap-6 border-t md:border-t-0">
+            <div>
+              <div class="flex items-baseline justify-between mb-3">
+                <span class="font-mono bn-mono text-xs font-semibold text-inkMuted" data-i18n="num02"></span>
+                <span class="font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted" data-i18n="stepTag2"></span>
+              </div>
+              <h3 class="editorial-h3 font-condensed text-3xl font-bold uppercase text-ink" data-i18n="step2Title"></h3>
+              <p class="text-sm text-inkMuted mt-2 leading-relaxed" data-i18n="step2Desc"></p>
+            </div>
+            <div class="bg-sheet border border-ink/30 p-4 font-mono bn-mono text-[11px] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-ink font-semibold" data-i18n="sigFreelancerRole"></span>
+                <span class="px-1.5 py-0.5 bg-mint text-ink font-semibold" data-i18n="fragSigned"></span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t rule-hairline">
+                <span class="text-ink font-semibold" data-i18n="sigClientRole"></span>
+                <span class="px-1.5 py-0.5 bg-mint text-ink font-semibold" data-i18n="fragSigned"></span>
+              </div>
+              <p class="text-[10px] text-inkMuted pt-1" data-i18n="frag2Time"></p>
+            </div>
+          </div>
+
+          <!-- Column 03 -->
+          <div class="py-8 lg:px-6 md:border-r rule-hairline flex flex-col justify-between gap-6 border-t lg:border-t-0">
+            <div>
+              <div class="flex items-baseline justify-between mb-3">
+                <span class="font-mono bn-mono text-xs font-semibold text-inkMuted" data-i18n="num03"></span>
+                <span class="font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted" data-i18n="stepTag3"></span>
+              </div>
+              <h3 class="editorial-h3 font-condensed text-3xl font-bold uppercase text-ink" data-i18n="step3Title"></h3>
+              <p class="text-sm text-inkMuted mt-2 leading-relaxed" data-i18n="step3Desc"></p>
+            </div>
+            <div class="bg-sheet border border-ink/30 p-4 font-mono bn-mono text-[11px] space-y-2">
+              <div class="flex items-center justify-between text-inkMuted">
+                <span data-i18n="frag3Label"></span>
+                <span class="font-mono" data-i18n="ms2Id"></span>
+              </div>
+              <p class="text-ink font-semibold truncate" data-i18n="frag3File"></p>
+              <div class="flex items-center justify-between pt-2 border-t rule-hairline">
+                <span class="text-inkMuted" data-i18n="frag3Timer"></span>
+                <span class="text-stampRed font-semibold" data-i18n="frag3Active"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 04 -->
+          <div class="py-8 md:pl-6 flex flex-col justify-between gap-6 border-t lg:border-t-0">
+            <div>
+              <div class="flex items-baseline justify-between mb-3">
+                <span class="font-mono bn-mono text-xs font-semibold text-inkMuted" data-i18n="num04"></span>
+                <span class="font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted" data-i18n="stepTag4"></span>
+              </div>
+              <h3 class="editorial-h3 font-condensed text-3xl font-bold uppercase text-ink" data-i18n="step4Title"></h3>
+              <p class="text-sm text-inkMuted mt-2 leading-relaxed" data-i18n="step4Desc"></p>
+            </div>
+            <div class="bg-sheet border border-ink/30 p-4 font-mono bn-mono text-[11px] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-ink font-semibold" data-i18n="frag4Header"></span>
+                <span class="ink-stamp !text-[9px] !px-1.5 !py-0.5" data-i18n="ms1Stamp"></span>
+              </div>
+              <div class="flex justify-between pt-2 border-t rule-hairline text-ink">
+                <span data-i18n="frag4Received"></span>
+                <span class="font-mono font-semibold tabular-nums" data-i18n="ms1Amt"></span>
+              </div>
+              <div class="flex justify-between text-inkMuted">
+                <span data-i18n="frag4Commission"></span>
+                <span class="font-mono bg-mint text-ink font-semibold px-1 tabular-nums" data-i18n="recSmartFeeVal"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 3: FEE COMPARISON (TWO PRINTED RECEIPTS) ===================== -->
+    <section id="compare" class="border-b border-ink">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-10 py-16 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-4 space-y-5">
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-[0.16em] text-inkMuted" data-i18n="sec3Index"></p>
+            <h2 class="editorial-h2 font-condensed text-5xl sm:text-6xl font-extrabold uppercase leading-[0.94] tracking-tight text-ink" data-i18n="sec3Title"></h2>
+            <p class="text-sm sm:text-base text-inkMuted leading-relaxed" data-i18n="sec3Sub"></p>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Receipt A -->
+            <article class="bg-sheet border border-ink p-6 sm:p-8 flex flex-col justify-between font-mono bn-mono">
+              <div>
+                <div class="flex items-start justify-between pb-4 border-b border-ink">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-inkMuted" data-i18n="recATag"></p>
+                    <h3 class="font-condensed text-3xl font-extrabold text-ink mt-0.5" data-i18n="brandName"></h3>
+                  </div>
+                  <span class="px-2.5 py-1 bg-mint text-ink border border-ink text-xs font-semibold" data-i18n="recABadge"></span>
+                </div>
+
+                <div class="py-5 space-y-3 text-xs sm:text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-inkMuted" data-i18n="recContract"></span>
+                    <span class="font-mono text-ink tabular-nums" data-i18n="sheetTotalVal"></span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-inkMuted" data-i18n="recBilingual"></span>
+                    <span class="text-ink" data-i18n="recIncluded"></span>
+                  </div>
+                  <div class="flex justify-between pt-3 receipt-divider">
+                    <span class="font-semibold text-ink" data-i18n="recSmartFeeLabel"></span>
+                    <span class="font-mono font-bold bg-mint text-ink px-1.5 tabular-nums" data-i18n="recSmartFeeVal"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t-2 border-ink flex items-baseline justify-between">
+                <span class="text-xs uppercase tracking-wider font-semibold text-ink" data-i18n="recYouKeep"></span>
+                <span class="font-mono text-2xl sm:text-3xl font-semibold text-ink tabular-nums" data-i18n="sheetTotalVal"></span>
+              </div>
+            </article>
+
+            <!-- Receipt B -->
+            <article class="bg-paper border border-ink/45 p-6 sm:p-8 flex flex-col justify-between font-mono bn-mono">
+              <div>
+                <div class="flex items-start justify-between pb-4 border-b border-ink/45">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-[0.18em] text-inkMuted" data-i18n="recBTag"></p>
+                    <h3 class="editorial-h3 font-condensed text-3xl font-extrabold uppercase text-ink mt-0.5" data-i18n="recMarketTitle"></h3>
+                  </div>
+                  <span class="px-2.5 py-1 border border-stampRed text-stampRed text-xs font-semibold" data-i18n="recBBadge"></span>
+                </div>
+
+                <div class="py-5 space-y-3 text-xs sm:text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-inkMuted" data-i18n="recJobValue"></span>
+                    <span class="font-mono text-ink tabular-nums" data-i18n="sheetTotalVal"></span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-inkMuted" data-i18n="recBilingualMarket"></span>
+                    <span class="text-inkMuted" data-i18n="recNone"></span>
+                  </div>
+                  <div class="flex justify-between pt-3 receipt-divider">
+                    <span class="font-semibold text-stampRed" data-i18n="recMarketFeeLabel"></span>
+                    <span class="font-mono font-bold text-stampRed tabular-nums" data-i18n="recMarketFeeVal"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t-2 border-ink/45 flex items-baseline justify-between">
+                <span class="text-xs uppercase tracking-wider font-semibold text-inkMuted" data-i18n="recYouKeep"></span>
+                <span class="font-mono text-2xl sm:text-3xl font-semibold text-inkMuted tabular-nums" data-i18n="recMarketNet"></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 4: PDF PREVIEW (SINGLE CENTERED SHEET MATCHING ACTIVE LANGUAGE) ===================== -->
+    <section id="contracts" class="border-b border-ink">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-10 py-16 lg:py-24 space-y-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end pb-8 border-b rule-hairline">
+          <div class="lg:col-span-7">
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-[0.16em] text-inkMuted mb-3" data-i18n="sec4Index"></p>
+            <h2 class="editorial-h2 font-condensed text-5xl sm:text-6xl font-extrabold uppercase leading-[0.94] tracking-tight text-ink" data-i18n="sec4Title"></h2>
+          </div>
+          <div class="lg:col-span-5 lg:text-right">
+            <button
+              type="button"
+              data-open-modal="pdf"
+              class="btn-editorial-outline px-5 py-2.5 font-mono bn-mono text-xs uppercase tracking-wider font-semibold cursor-pointer"
+              data-i18n="sec4PrintBtn"
+            ></button>
+          </div>
+        </div>
+
+        <!-- Single Centered Contract PDF Sheet (Bangla only in BN mode, English only in EN mode) -->
+        <div class="max-w-2xl mx-auto space-y-4">
+          <article class="bg-sheet border border-ink p-8 sm:p-10 lg:p-12 space-y-6">
+            <div class="flex items-center justify-between pb-4 border-b rule-hairline font-mono bn-mono text-[11px] uppercase tracking-widest text-inkMuted">
+              <span data-i18n="pdfPageHeader"></span>
+              <span class="font-mono" data-i18n="contractId"></span>
+            </div>
+
+            <div class="space-y-3">
+              <h3 class="editorial-h3 font-condensed text-4xl sm:text-[42px] font-extrabold uppercase text-ink leading-[1.05]" data-i18n="pdfDocTitle"></h3>
+              <p class="text-sm sm:text-base text-inkMuted leading-relaxed" data-i18n="pdfDocIntro"></p>
+            </div>
+
+            <div class="border-t border-b border-ink divide-y rule-hairline text-sm">
+              <div class="py-3 flex justify-between">
+                <span class="font-semibold text-ink" data-i18n="pdfRow1"></span>
+                <span class="font-mono tabular-nums text-ink" data-i18n="ms1Amt"></span>
+              </div>
+              <div class="py-3 flex justify-between">
+                <span class="font-semibold text-ink" data-i18n="pdfRow2"></span>
+                <span class="font-mono tabular-nums text-ink" data-i18n="ms2Amt"></span>
+              </div>
+              <div class="py-3 flex justify-between">
+                <span class="font-semibold text-ink" data-i18n="pdfRow3"></span>
+                <span class="font-mono tabular-nums text-ink" data-i18n="ms3Amt"></span>
+              </div>
+              <div class="py-3 flex justify-between bg-paper/70 px-2 font-bold text-ink">
+                <span data-i18n="pdfRowTotal"></span>
+                <span class="font-mono tabular-nums" data-i18n="sheetTotalVal"></span>
+              </div>
+            </div>
+
+            <div class="pt-4 flex items-end justify-between font-mono bn-mono text-[11px] text-inkMuted">
+              <span data-i18n="pdfSignedLine"></span>
+              <span data-i18n="pdfPageNum"></span>
+            </div>
+          </article>
+
+          <!-- Required Small Note Under the Centered Sheet -->
+          <p class="text-center font-mono bn-mono text-xs text-inkMuted" data-i18n="pdfBilingualNote"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 5 (DARK INK SECTION): MONOSPACE APPROVAL LOG + LARGE CTA ===================== -->
+    <section id="safety" class="bg-ink text-paper border-b border-ink">
+      <div class="max-w-[1440px] mx-auto px-6 lg:px-10 py-16 lg:py-24 space-y-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-8 border-b rule-dark-hairline">
+          <div class="lg:col-span-8">
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-[0.16em] text-mint mb-3" data-i18n="sec5Index"></p>
+            <h2 class="editorial-h2 font-condensed text-5xl sm:text-6xl font-extrabold uppercase leading-[0.94] tracking-tight text-paper" data-i18n="sec5Title"></h2>
+          </div>
+          <div class="lg:col-span-4 lg:text-right">
+            <p class="font-mono bn-mono text-xs uppercase tracking-widest text-paper/60" data-i18n="sec5Meta"></p>
+          </div>
+        </div>
+
+        <div class="border border-paper/25 font-mono bn-mono text-xs sm:text-sm">
+          <div class="hidden md:grid grid-cols-12 px-6 py-3 border-b rule-dark-hairline text-[11px] uppercase tracking-widest text-paper/55">
+            <div class="col-span-3" data-i18n="ledgerColTime"></div>
+            <div class="col-span-2" data-i18n="ledgerColRef"></div>
+            <div class="col-span-5" data-i18n="ledgerColEvent"></div>
+            <div class="col-span-2 text-right" data-i18n="ledgerColStatus"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-5 border-b rule-dark-hairline items-center">
+            <div class="md:col-span-3 font-mono bn-mono text-paper/65 tabular-nums" data-i18n="ledgerTime1"></div>
+            <div class="md:col-span-2 font-mono text-paper font-semibold" data-i18n="contractId"></div>
+            <div class="md:col-span-5 text-paper/90" data-i18n="ledgerRow1"></div>
+            <div class="md:col-span-2 md:text-right">
+              <span class="inline-block px-2 py-0.5 border border-paper/40 text-paper text-[11px] uppercase" data-i18n="ledgerStatus1"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-5 border-b rule-dark-hairline items-center">
+            <div class="md:col-span-3 font-mono bn-mono text-paper/65 tabular-nums" data-i18n="ledgerTime2"></div>
+            <div class="md:col-span-2 font-mono text-paper font-semibold" data-i18n="ms1Id"></div>
+            <div class="md:col-span-5 text-paper/90" data-i18n="ledgerRow2"></div>
+            <div class="md:col-span-2 md:text-right">
+              <span class="inline-block px-2 py-0.5 bg-stampRed text-paper text-[11px] font-semibold uppercase" data-i18n="ledgerStatus2"></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-5 items-center">
+            <div class="md:col-span-3 font-mono bn-mono text-paper/65 tabular-nums" data-i18n="ledgerTime3"></div>
+            <div class="md:col-span-2 font-mono text-paper font-semibold" data-i18n="ms2Id"></div>
+            <div class="md:col-span-5 text-paper/90" data-i18n="ledgerRow3"></div>
+            <div class="md:col-span-2 md:text-right">
+              <span class="inline-block px-2 py-0.5 bg-mint text-ink text-[11px] font-semibold uppercase" data-i18n="ledgerStatus3"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-t rule-dark-hairline">
+          <div class="space-y-1.5">
+            <p class="font-mono bn-mono text-xs uppercase tracking-widest text-paper/60" data-i18n="sec5CtaNote"></p>
+            <p class="editorial-h3 font-condensed text-3xl sm:text-4xl font-bold uppercase text-paper" data-i18n="sec5CtaHeadline"></p>
+          </div>
+
+          <button
+            type="button"
+            data-open-modal="start"
+            class="btn-dark-mint editorial-cta-lg px-10 py-5 font-condensed text-2xl sm:text-3xl font-extrabold uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint cursor-pointer shrink-0"
+            data-i18n="ctaCreateContract"
+          ></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FLAT EDITORIAL COLOPHON FOOTER ===================== -->
+  <footer class="bg-paper text-ink">
+    <div class="max-w-[1440px] mx-auto px-6 lg:px-10 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-mono text-ink font-semibold" data-i18n="brandName"></span>
+        <span>/</span>
+        <span data-i18n="footerNote"></span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#workflow" class="hover:text-ink" data-i18n="navWorkflow"></a>
+        <a href="#contracts" class="hover:text-ink" data-i18n="navContracts"></a>
+        <a href="#compare" class="hover:text-ink" data-i18n="navCompare"></a>
+        <a href="#safety" class="hover:text-ink" data-i18n="navSafety"></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== FLAT PAPER MODAL ===================== -->
+  <div
+    id="modalOverlay"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/60"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="relative w-full max-w-md bg-sheet border border-ink p-6 sm:p-8 space-y-5">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b rule-hairline">
+        <div>
+          <p id="modalTag" class="font-mono bn-mono text-[10px] uppercase tracking-[0.16em] text-inkMuted"></p>
+          <h3 id="modalTitle" class="editorial-h3 font-condensed text-3xl font-extrabold uppercase text-ink mt-1"></h3>
+        </div>
+        <button
+          type="button"
+          id="modalCloseBtn"
+          class="font-mono bn-mono text-xs border border-ink px-2.5 py-1 hover:bg-ink hover:text-paper cursor-pointer"
+          aria-label="Close"
+          data-i18n="modalEsc"
+        ></button>
+      </div>
+      <p id="modalBody" class="text-sm text-inkMuted leading-relaxed"></p>
+      <div class="pt-2 flex justify-end">
+        <button
+          type="button"
+          id="modalDoneBtn"
+          class="btn-editorial-mint px-6 py-2.5 text-sm font-semibold cursor-pointer"
+          data-i18n="modalOk"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CENTRALIZED TRANSLATION DICTIONARY (ZERO HARDCODED STRINGS IN MARKUP) ===================== -->
+  <script id="translations-store">
+    window.SMARTCHUKTI_TRANSLATIONS = {
+      en: {
+        pageTitle: 'SmartChukti — The Contract Is the Interface',
+        brandName: 'SmartChukti',
+        contractId: 'SC-2026-101',
+        ms1Id: 'MS-01',
+        ms2Id: 'MS-02',
+        ms3Id: 'MS-03',
+
+        navLocation: 'DHAKA / BDT',
+        navWorkflow: 'Workflow',
+        navContracts: 'Contracts',
+        navCompare: 'Compare',
+        navSafety: 'Safety',
+        navLogin: 'Login',
+        navStartFree: 'Start Free',
+        langPillBn: 'BN',
+        langPillEn: 'EN',
+        mobileMenuBtn: 'MENU',
+
+        heroIndex: 'NO. 01 — ZERO-COMMISSION CONTRACT LEDGER',
+        heroRegion: 'BANGLADESH · BDT (৳)',
+        heroLine1: 'Ship work.',
+        heroLine2Pre: 'Keep',
+        heroHighlight: '100%',
+        heroLine2Post: '.',
+        heroLine3: 'Zero drama.',
+        heroSupportLine: '',
+        heroSubtitle:
+          'Bilingual Bangla and English contracts, milestone proof sheets, and automated client reminders. Built for direct BDT settlements with zero commission—not a job marketplace or escrow service.',
+        ctaCreateContract: 'Create a Contract',
+        ctaExploreFlow: 'Explore Live Flow',
+        metaFeeVal: '৳0 FEE',
+        metaFeeLabel: 'PLATFORM CUT',
+        metaLangVal: 'BN + EN',
+        metaLangLabel: 'DUAL PDF SHEET',
+        metaLogVal: 'UTC+6',
+        metaLogLabel: 'TIMESTAMPED LOG',
+
+        sheetDocType: 'CONTRACT SHEET / SAMPLE',
+        sheetTotalLabel: 'TOTAL VALUE',
+        sheetTotalVal: '৳50,000',
+        sigFreelancerRole: 'FREELANCER',
+        sigFreelancerName: 'Arif Rahman',
+        sigClientRole: 'CLIENT',
+        sigClientName: 'Dhaka Studio Ltd.',
+        sigDate: 'SIGNED · 2026-12-20',
+        sheetColMilestone: 'MILESTONE SCHEDULE',
+        sheetColStatus: 'AMOUNT / STATUS',
+        ms1Title: 'UI Design',
+        ms1Amt: '৳15,000',
+        ms1Stamp: 'PAID',
+        ms2Title: 'Backend API',
+        ms2Amt: '৳25,000',
+        ms2Status: 'Approved',
+        ms3Title: 'Final Delivery',
+        ms3Amt: '৳10,000',
+        ms3Status: '7-Day Review',
+        marginNote: '— Margin note: Reminder sent automatically',
+        marginDate: '12/29',
+        sheetFooterNote: 'PLATFORM COMMISSION: ৳0',
+        sheetInspectBtn: 'VIEW PDF SHEET →',
+
+        sec2Index: 'SECTION 02 — LINEAR WORKFLOW',
+        sec2Title: 'Draft → Sign → Proof → Paid',
+        sec2Sub:
+          'Four structured steps on a single horizontal ledger. Every deliverable and approval lives on the contract sheet itself.',
+        num01: '01',
+        num02: '02',
+        num03: '03',
+        num04: '04',
+        stepTag1: 'STEP 1/4',
+        stepTag2: 'STEP 2/4',
+        stepTag3: 'STEP 3/4',
+        stepTag4: 'STEP 4/4',
+        step1Title: 'Draft',
+        step1Desc: 'List scope, BDT milestones, and review windows in Bangla and English.',
+        step2Title: 'Sign',
+        step2Desc: 'Both parties confirm terms via a single contract link before work starts.',
+        step3Title: 'Proof',
+        step3Desc: 'Attach builds, Figma links, or delivery archives directly to each milestone.',
+        step4Title: 'Paid',
+        step4Desc: 'Client approves and settles directly in BDT while the sheet stamps Paid.',
+        frag1ColItem: 'ITEM',
+        frag1ColBdt: 'BDT',
+        frag1Row1: '01. UI Design',
+        frag1Row2: '02. Backend API',
+        frag1Add: '+ Add milestone line',
+        fragSigned: 'SIGNED',
+        frag2Time: '2026-12-20 14:12 BST',
+        frag3Label: 'PROOF #02',
+        frag3File: 'API-staging-release-v2.zip',
+        frag3Timer: '7-day review timer',
+        frag3Active: 'ACTIVE',
+        frag4Header: 'MS-01 SETTLED',
+        frag4Received: 'RECEIVED',
+        frag4Commission: 'COMMISSION',
+
+        sec3Index: 'SECTION 03 — FEE COMPARISON',
+        sec3Title: 'Two receipts for the same ৳50,000 job.',
+        sec3Sub:
+          'Compare what lands in your account on a standard ৳50,000 project. SmartChukti charges ৳0 platform fee; payment provider charges remain separate.',
+        recATag: 'RECEIPT A',
+        recABadge: '0% FEE',
+        recContract: 'CONTRACT SC-2026-101',
+        recBilingual: 'BILINGUAL PDF + LOG',
+        recIncluded: 'INCLUDED',
+        recSmartFeeLabel: 'SmartChukti: platform fee',
+        recSmartFeeVal: '৳0',
+        recYouKeep: 'YOU KEEP',
+        recBTag: 'RECEIPT B',
+        recMarketTitle: 'Marketplace at 20%',
+        recBBadge: '20% CUT',
+        recJobValue: 'PROJECT TOTAL',
+        recBilingualMarket: 'BILINGUAL PDF',
+        recNone: 'NONE',
+        recMarketFeeLabel: 'Marketplace at 20%: fee',
+        recMarketFeeVal: '-৳10,000',
+        recMarketNet: '৳40,000',
+
+        sec4Index: 'SECTION 04 — CONTRACT PDF PREVIEW',
+        sec4Title: 'Clear terms, ready to export as PDF.',
+        sec4PrintBtn: 'Inspect Sample PDF Sheet',
+        pdfPageHeader: 'PAGE 01 / ENGLISH EDITION',
+        pdfDocTitle: 'Freelance Service Contract',
+        pdfDocIntro:
+          'Both freelancer and client agree to the deliverables, milestone amounts in BDT, and proof-of-work verification steps below before work begins.',
+        pdfRow1: '1. UI Design',
+        pdfRow2: '2. Backend API',
+        pdfRow3: '3. Final Delivery',
+        pdfRowTotal: 'Total Contract Value (0% Commission)',
+        pdfSignedLine: 'SIGNED: ARIF RAHMAN · DHAKA',
+        pdfPageNum: 'PAGE 01 / 01',
+        pdfBilingualNote: 'The PDF includes both Bangla and English',
+
+        sec5Index: 'SECTION 05 — APPROVAL LEDGER',
+        sec5Title: 'Every approval, recorded in ink.',
+        sec5Meta: 'CHRONOLOGICAL LOG · UTC+6 (BST)',
+        ledgerColTime: 'TIMESTAMP (BST)',
+        ledgerColRef: 'REF',
+        ledgerColEvent: 'EVENT ENTRY',
+        ledgerColStatus: 'STATUS',
+        ledgerTime1: '2026-12-20 14:12:08',
+        ledgerTime2: '2026-12-24 18:40:22',
+        ledgerTime3: '2026-12-28 11:05:49',
+        ledgerRow1: 'Contract signed by both parties',
+        ledgerRow2: 'UI Design proof approved — ৳15,000 settled',
+        ledgerRow3: 'Backend API deliverables approved — ৳25,000',
+        ledgerStatus1: 'LOGGED',
+        ledgerStatus2: 'PAID',
+        ledgerStatus3: 'APPROVED',
+        sec5CtaNote: 'READY TO PUT YOUR NEXT PROJECT IN WRITING?',
+        sec5CtaHeadline: 'Start with ৳0 commission.',
+
+        footerNote: 'DHAKA, BANGLADESH — ZERO-COMMISSION CONTRACT & MILESTONE LEDGER',
+        modalEsc: 'ESC',
+        modalOk: 'Close',
+        modals: {
+          login: {
+            tag: 'EARLY ACCESS',
+            title: 'Login — Coming Soon',
+            body: 'SmartChukti accounts are opening soon for Bangladeshi freelancers and clients.',
+          },
+          start: {
+            tag: '0% COMMISSION',
+            title: 'Create a Contract — Coming Soon',
+            body: 'Soon you can generate bilingual contract PDF sheets, track BDT milestones, and record timestamped approvals with ৳0 platform fee.',
+          },
+          pdf: {
+            tag: 'SAMPLE PDF SHEET',
+            title: 'SC-2026-101 PDF',
+            body: 'Sample preview of SC-2026-101 (৳50,000 across UI Design, Backend API, and Final Delivery). The exported PDF includes both Bangla and English pages.',
+          },
+        },
+      },
+
+      bn: {
+        pageTitle: 'SmartChukti — কাজ দিন। পুরোটা রাখুন। ঝামেলা শূন্য।',
+        brandName: 'SmartChukti',
+        contractId: 'SC-2026-101',
+        ms1Id: 'MS-01',
+        ms2Id: 'MS-02',
+        ms3Id: 'MS-03',
+
+        navLocation: 'ঢাকা / টাকা (৳)',
+        navWorkflow: 'কাজের ধাপ',
+        navContracts: 'চুক্তিপত্র',
+        navCompare: 'তুলনা',
+        navSafety: 'নিরাপত্তা',
+        navLogin: 'লগইন',
+        navStartFree: 'ফ্রি শুরু করুন',
+        langPillBn: 'বাংলা',
+        langPillEn: 'ইংরেজি',
+        mobileMenuBtn: 'মেনু',
+
+        heroIndex: 'নং ০১ — ০% কমিশন চুক্তি লেজার',
+        heroRegion: 'বাংলাদেশ · টাকা (৳)',
+        heroLine1: 'কাজ দিন।',
+        heroLine2Pre: '',
+        heroHighlight: 'পুরোটা',
+        heroLine2Post: ' রাখুন।',
+        heroLine3: 'ঝামেলা শূন্য।',
+        heroSupportLine: 'কাজের কথা, লিখিত থাকুক।',
+        heroSubtitle:
+          'বাংলা ও ইংরেজি দ্বিভাষিক চুক্তি, প্রতিটি ধাপের কাজের প্রমাণ আর স্বয়ংক্রিয় রিমাইন্ডার। কোনো মার্কেটপ্লেস বা এসক্রো নয়—সরাসরি টাকায় (৳) লেনদেনের পরিষ্কার নথি, ০% কমিশনে।',
+        ctaCreateContract: 'চুক্তি তৈরি করুন',
+        ctaExploreFlow: 'কীভাবে কাজ করে দেখুন',
+        metaFeeVal: '৳০ ফি',
+        metaFeeLabel: 'প্ল্যাটফর্ম কমিশন',
+        metaLangVal: 'বাংলা ও ইংরেজি',
+        metaLangLabel: 'দ্বিভাষিক চুক্তি PDF',
+        metaLogVal: 'বাংলাদেশ সময়',
+        metaLogLabel: 'সময়সহ অনুমোদন লগ',
+
+        sheetDocType: 'নমুনা চুক্তিপত্র',
+        sheetTotalLabel: 'মোট মূল্য',
+        sheetTotalVal: '৳৫০,০০০',
+        sigFreelancerRole: 'ফ্রিল্যান্সার',
+        sigFreelancerName: 'আরিফ রহমান',
+        sigClientRole: 'ক্লায়েন্ট',
+        sigClientName: 'ঢাকা স্টুডিও লিমিটেড',
+        sigDate: 'স্বাক্ষরিত · ২০ ডিসেম্বর ২০২৬',
+        sheetColMilestone: 'মাইলস্টোন তালিকা',
+        sheetColStatus: 'পরিমাণ ও অবস্থা',
+        ms1Title: 'UI ডিজাইন',
+        ms1Amt: '৳১৫,০০০',
+        ms1Stamp: 'পরিশোধিত',
+        ms2Title: 'ব্যাকএন্ড API',
+        ms2Amt: '৳২৫,০০০',
+        ms2Status: 'অনুমোদিত',
+        ms3Title: 'চূড়ান্ত ডেলিভারি',
+        ms3Amt: '৳১০,০০০',
+        ms3Status: '৭ দিনের রিভিউ',
+        marginNote: '— নোট: রিমাইন্ডার স্বয়ংক্রিয়ভাবে পাঠানো হয়েছে',
+        marginDate: '২৯/১২',
+        sheetFooterNote: 'প্ল্যাটফর্ম কমিশন: ৳০',
+        sheetInspectBtn: 'চুক্তিপত্র দেখুন →',
+
+        sec2Index: 'অধ্যায় ০২ — কাজের প্রক্রিয়া',
+        sec2Title: 'খসড়া → স্বাক্ষর → প্রমাণ → পরিশোধ',
+        sec2Sub:
+          'একই সরলরেখায় চারটি স্পষ্ট ধাপ। প্রতিটি কাজ জমা দেওয়া থেকে শুরু করে অনুমোদন—সবকিছু সরাসরি চুক্তিপত্রেই লেখা থাকে।',
+        num01: '০১',
+        num02: '০২',
+        num03: '০৩',
+        num04: '০৪',
+        stepTag1: 'ধাপ ১/৪',
+        stepTag2: 'ধাপ ২/৪',
+        stepTag3: 'ধাপ ৩/৪',
+        stepTag4: 'ধাপ ৪/৪',
+        step1Title: 'খসড়া',
+        step1Desc: 'বাংলা ও ইংরেজিতে কাজের পরিধি, ৳ মাইলস্টোন আর রিভিউয়ের সময় ঠিক করুন।',
+        step2Title: 'স্বাক্ষর',
+        step2Desc: 'কাজ শুরুর আগেই একটি চুক্তির লিংকে উভয় পক্ষ শর্ত নিশ্চিত করেন।',
+        step3Title: 'প্রমাণ',
+        step3Desc: 'প্রতিটি ধাপ শেষ হলে ফাইল, ফিগমা লিংক বা বিল্ড সরাসরি জমা দিন।',
+        step4Title: 'পরিশোধ',
+        step4Desc: 'ক্লায়েন্ট অনুমোদন করে সরাসরি ৳ পরিশোধ করেন, চুক্তিপত্রে সিল বসে।',
+        frag1ColItem: 'কাজের ধাপ',
+        frag1ColBdt: 'টাকা',
+        frag1Row1: '০১. UI ডিজাইন',
+        frag1Row2: '০২. ব্যাকএন্ড API',
+        frag1Add: '+ নতুন মাইলস্টোন যোগ করুন',
+        fragSigned: 'স্বাক্ষরিত',
+        frag2Time: '২০ ডিসেম্বর ২০২৬ · ১৪:১২',
+        frag3Label: 'প্রমাণ #০২',
+        frag3File: 'API-স্টেজিং-রিলিজ-ভ২.জিপ',
+        frag3Timer: '৭ দিনের রিভিউ সময়',
+        frag3Active: 'চলমান',
+        frag4Header: 'MS-01 সম্পন্ন',
+        frag4Received: 'প্রাপ্ত',
+        frag4Commission: 'কমিশন',
+
+        sec3Index: 'অধ্যায় ০৩ — ফি তুলনা',
+        sec3Title: 'একই ৳৫০,০০০ কাজের দুটি রসিদ।',
+        sec3Sub:
+          'একটি ৳৫০,০০০ প্রজেক্টে আপনার হাতে শেষ পর্যন্ত কত থাকে তা দেখুন। SmartChukti-তে প্ল্যাটফর্ম ফি ৳০; পেমেন্ট মাধ্যমের চার্জ আলাদা।',
+        recATag: 'রসিদ ক',
+        recABadge: '০% ফি',
+        recContract: 'চুক্তি SC-2026-101',
+        recBilingual: 'দ্বিভাষিক PDF ও লগ',
+        recIncluded: 'অন্তর্ভুক্ত',
+        recSmartFeeLabel: 'SmartChukti: প্ল্যাটফর্ম ফি',
+        recSmartFeeVal: '৳০',
+        recYouKeep: 'আপনার হাতে থাকবে',
+        recBTag: 'রসিদ খ',
+        recMarketTitle: 'মার্কেটপ্লেস (২০% ফি)',
+        recBBadge: '২০% কাটা',
+        recJobValue: 'মোট প্রজেক্ট মূল্য',
+        recBilingualMarket: 'দ্বিভাষিক PDF',
+        recNone: 'নেই',
+        recMarketFeeLabel: 'মার্কেটপ্লেস ২০%: ফি',
+        recMarketFeeVal: '-৳১০,০০০',
+        recMarketNet: '৳৪০,০০০',
+
+        sec4Index: 'অধ্যায় ০৪ — চুক্তিপত্র PDF প্রিভিউ',
+        sec4Title: 'স্পষ্ট শর্ত, সরাসরি PDF হিসেবে সংরক্ষণযোগ্য।',
+        sec4PrintBtn: 'নমুনা PDF দেখুন',
+        pdfPageHeader: 'পৃষ্ঠা ০১ / বাংলা সংস্করণ',
+        pdfDocTitle: 'ফ্রিল্যান্স সার্ভিস চুক্তিপত্র',
+        pdfDocIntro:
+          'এই চুক্তির মাধ্যমে ফ্রিল্যান্সার ও ক্লায়েন্ট কাজের পরিধি, প্রতিটি মাইলস্টোনের পরিমাণ এবং প্রমাণ জমা দেওয়ার শর্তে সম্মত হচ্ছেন।',
+        pdfRow1: '১. UI ডিজাইন',
+        pdfRow2: '২. ব্যাকএন্ড API',
+        pdfRow3: '৩. চূড়ান্ত ডেলিভারি',
+        pdfRowTotal: 'মোট চুক্তি মূল্য (০% কমিশন)',
+        pdfSignedLine: 'স্বাক্ষর: আরিফ রহমান · ঢাকা',
+        pdfPageNum: 'পৃষ্ঠা ০১ / ০১',
+        pdfBilingualNote: 'পিডিএফে বাংলা ও ইংরেজি দুটোই থাকবে',
+
+        sec5Index: 'অধ্যায় ০৫ — অনুমোদন লেজার',
+        sec5Title: 'প্রতিটি অনুমোদনের স্পষ্ট হিসাব।',
+        sec5Meta: 'ধারাবাহিক রেকর্ড · বাংলাদেশ সময়',
+        ledgerColTime: 'সময় (বাংলাদেশ)',
+        ledgerColRef: 'রেফারেন্স',
+        ledgerColEvent: 'ঘটনার বিবরণ',
+        ledgerColStatus: 'অবস্থা',
+        ledgerTime1: '২০২৬-১২-২০ ১৪:১২:০৮',
+        ledgerTime2: '২০২৬-১২-২৪ ১৮:৪০:২২',
+        ledgerTime3: '২০২৬-১২-২৮ ১১:০৫:৪৯',
+        ledgerRow1: 'উভয় পক্ষের স্বাক্ষর সম্পন্ন',
+        ledgerRow2: 'UI ডিজাইনের প্রমাণ অনুমোদিত — ৳১৫,০০০ পরিশোধিত',
+        ledgerRow3: 'ব্যাকএন্ড API ডেলিভারেবল অনুমোদিত — ৳২৫,০০০',
+        ledgerStatus1: 'নথিভুক্ত',
+        ledgerStatus2: 'পরিশোধিত',
+        ledgerStatus3: 'অনুমোদিত',
+        sec5CtaNote: 'পরবর্তী কাজটি লিখিতভাবে শুরু করতে প্রস্তুত?',
+        sec5CtaHeadline: '৳০ কমিশনে শুরু করুন।',
+
+        footerNote: 'ঢাকা, বাংলাদেশ — ০% কমিশন চুক্তি ও মাইলস্টোন লেজার',
+        modalEsc: 'বন্ধ',
+        modalOk: 'বন্ধ করুন',
+        modals: {
+          login: {
+            tag: 'আর্লি অ্যাক্সেস',
+            title: 'লগইন — শীঘ্রই আসছে',
+            body: 'বাংলাদেশের ফ্রিল্যান্সার ও ক্লায়েন্টদের জন্য SmartChukti অ্যাকাউন্ট খুব শীঘ্রই চালু হচ্ছে।',
+          },
+          start: {
+            tag: '০% কমিশন',
+            title: 'চুক্তি তৈরি — শীঘ্রই আসছে',
+            body: 'খুব শীঘ্রই আপনি ৳০ প্ল্যাটফর্ম ফিতে দ্বিভাষিক চুক্তি PDF তৈরি এবং সময়সহ অনুমোদন সংরক্ষণ করতে পারবেন।',
+          },
+          pdf: {
+            tag: 'নমুনা চুক্তিপত্র',
+            title: 'SC-2026-101 PDF',
+            body: 'এটি SC-2026-101 (মোট ৳৫০,০০০) চুক্তির নমুনা। পিডিএফে বাংলা ও ইংরেজি দুটোই থাকবে।',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const translations = window.SMARTCHUKTI_TRANSLATIONS;
+      let currentLang = 'en';
+      let activeModal = null;
+
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      const pillBn = document.getElementById('pillBn');
+      const pillEn = document.getElementById('pillEn');
+      const heroSupportLine = document.getElementById('heroSupportLine');
+      const heroLine2PreWrap = document.getElementById('heroLine2PreWrap');
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalTag = document.getElementById('modalTag');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const modalDoneBtn = document.getElementById('modalDoneBtn');
+
+      function setMobileMenu(open) {
+        mobileMenu.classList.toggle('hidden', !open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+        setMobileMenu(!isOpen);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => setMobileMenu(false));
+      });
+
+      function renderModal() {
+        if (!activeModal) return;
+        const cfg = translations[currentLang].modals[activeModal];
+        if (!cfg) return;
+        modalTag.textContent = cfg.tag;
+        modalTitle.textContent = cfg.title;
+        modalBody.textContent = cfg.body;
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const t = translations[lang];
+
+        document.documentElement.lang = lang;
+        document.title = t.pageTitle;
+        document.body.classList.toggle('lang-bn', lang === 'bn');
+        document.body.classList.toggle('lang-en', lang === 'en');
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key] !== undefined) {
+            el.textContent = t[key];
+          }
+        });
+
+        heroSupportLine.classList.toggle('hidden', !t.heroSupportLine);
+        heroLine2PreWrap.classList.toggle('hidden', !t.heroLine2Pre);
+
+        if (lang === 'en') {
+          pillEn.classList.add('bg-ink', 'text-paper');
+          pillBn.classList.remove('bg-ink', 'text-paper');
+        } else {
+          pillBn.classList.add('bg-ink', 'text-paper');
+          pillEn.classList.remove('bg-ink', 'text-paper');
+        }
+
+        renderModal();
+      }
+
+      langToggleBtn.addEventListener('click', () => {
+        applyLanguage(currentLang === 'en' ? 'bn' : 'en');
+      });
+
+      function openModal(key) {
+        activeModal = key;
+        setMobileMenu(false);
+        renderModal();
+        modalOverlay.classList.remove('hidden');
+        modalOverlay.classList.add('flex');
+        modalCloseBtn.focus();
+      }
+
+      function closeModal() {
+        activeModal = null;
+        modalOverlay.classList.add('hidden');
+        modalOverlay.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openModal(btn.getAttribute('data-open-modal'));
+        });
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalDoneBtn.addEventListener('click', closeModal);
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (activeModal) closeModal();
+          if (mobileMenuBtn.getAttribute('aria-expanded') === 'true') {
+            setMobileMenu(false);
+          }
+        }
+      });
+
+      applyLanguage('en');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartChukti</title>
+
+  <!-- Google Fonts: Barlow Condensed, Inter, IBM Plex Mono, Hind Siliguri, Noto Serif Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F4F1EA',
+            slip: '#FAF8F3',
+            ink: '#111111',
+            inkMuted: '#4E4A44',
+            halkhata: '#A8231C',
+            halkhataDark: '#871B15',
+            mint: '#22F59A',
+            amberWarn: '#FACC15',
+          },
+          fontFamily: {
+            condensed: ['"Barlow Condensed"', '"Hind Siliguri"', 'sans-serif'],
+            sans: ['"Inter"', '"Hind Siliguri"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', '"Hind Siliguri"', 'ui-monospace', 'monospace'],
+            banglaDisplay: ['"Noto Serif Bengali"', '"Hind Siliguri"', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --paper: #F4F1EA;
+      --ink: #111111;
+      --red: #A8231C;
+      --mint: #22F59A;
+      --amber: #FACC15;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', 'Hind Siliguri', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.lang-bn {
+      font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+    }
+
+    body.lang-bn .halkhata-title {
+      font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.25;
+    }
+
+    body.lang-bn .halkhata-heading {
+      font-family: 'Hind Siliguri', 'Noto Serif Bengali', sans-serif;
+      text-transform: none;
+      letter-spacing: 0;
+      line-height: 1.3;
+    }
+
+    body.lang-bn .bn-mono {
+      font-family: 'Hind Siliguri', 'IBM Plex Mono', sans-serif;
+      letter-spacing: 0.01em;
+      text-transform: none;
+    }
+
+    /* Subtle modern paper texture (inline SVG fractalNoise at ultra-low opacity, flat, not vintage) */
+    .paper-surface {
+      background-color: #F4F1EA;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+    }
+
+    /* Deep Halkhata Red book-binding spine with stitched vertical thread */
+    .halkhata-spine {
+      background-color: #A8231C;
+      position: relative;
+    }
+    .halkhata-spine::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 10px;
+      border-right: 1.5px dashed rgba(244, 241, 234, 0.35);
+      pointer-events: none;
+    }
+
+    /* Ledger vertical red margin rule */
+    .ledger-margin-rule {
+      border-left: 2px solid #A8231C;
+      box-shadow: inset 3px 0 0 0 #F4F1EA, inset 4px 0 0 0 rgba(168, 35, 28, 0.45);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rule-hairline {
+      border-color: rgba(17, 17, 17, 0.2);
+    }
+
+    /* Slightly rotated flat ink stamps */
+    .stamp-outline {
+      display: inline-block;
+      border: 1.5px solid #111111;
+      color: #111111;
+      background-color: transparent;
+      padding: 2px 8px;
+      font-family: 'IBM Plex Mono', 'Hind Siliguri', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transform: rotate(-2.5deg);
+      line-height: 1.3;
+    }
+
+    .stamp-approved {
+      display: inline-block;
+      border: 1.5px solid #111111;
+      background-color: #22F59A;
+      color: #111111;
+      padding: 2px 8px;
+      font-family: 'IBM Plex Mono', 'Hind Siliguri', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transform: rotate(-2.5deg);
+      line-height: 1.3;
+    }
+
+    body.lang-bn .stamp-outline,
+    body.lang-bn .stamp-approved {
+      font-family: 'Hind Siliguri', sans-serif;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      font-size: 12px;
+    }
+
+    /* Flat ink hover states */
+    .btn-mint-round {
+      background-color: #22F59A;
+      color: #111111;
+      border: 1.5px solid #111111;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .btn-mint-round:hover {
+      background-color: #111111;
+      color: #22F59A;
+    }
+
+    .btn-slip-action {
+      background-color: transparent;
+      color: #111111;
+      border: 1px solid #111111;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .btn-slip-action:hover {
+      background-color: #111111;
+      color: #F4F1EA;
+    }
+  </style>
+</head>
+<body class="lang-en paper-surface text-ink min-h-screen lg:h-screen lg:overflow-hidden selection:bg-mint selection:text-ink">
+
+  <!-- ===================== 1920x1080 FULL-PAGE OPEN HALKHATA LEDGER ===================== -->
+  <div class="w-full max-w-[1920px] mx-auto min-h-screen lg:h-screen flex flex-col lg:flex-row border-x border-ink/15">
+
+    <!-- ===================== LEFT SPINE (200px, DEEP HALKHATA RED, STITCHED BOOK BINDING) ===================== -->
+    <aside class="halkhata-spine w-full lg:w-[200px] shrink-0 text-paper flex flex-col justify-between border-b lg:border-b-0 lg:border-r-2 border-ink">
+      <div>
+        <!-- Brand Masthead on Spine -->
+        <div class="px-5 py-4 border-b border-paper/20 flex items-center justify-between lg:block">
+          <div>
+            <p class="font-condensed text-[26px] font-extrabold tracking-tight leading-none text-paper" data-i18n="brandName"></p>
+            <p class="font-mono bn-mono text-[10px] uppercase tracking-[0.14em] text-paper/70 mt-1" data-i18n="spineSubtitle"></p>
+          </div>
+          <button
+            type="button"
+            id="spineToggleBtn"
+            class="lg:hidden font-mono bn-mono text-xs border border-paper/45 px-2.5 py-1 text-paper cursor-pointer"
+            aria-expanded="false"
+            data-i18n="mobileIndexBtn"
+          ></button>
+        </div>
+
+        <!-- Book Index Tabs -->
+        <nav id="spineNav" class="hidden lg:flex flex-col py-3 pr-3.5 pl-2 space-y-0.5" aria-label="Ledger Index">
+          <button type="button" data-tab="overview" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabOverview"></button>
+          <button type="button" data-tab="users" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabUsers"></button>
+          <button type="button" data-tab="contracts" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabContracts"></button>
+          <button type="button" data-tab="transactions" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabTransactions"></button>
+          <button type="button" data-tab="verification" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabVerification"></button>
+          <button type="button" data-tab="disputes" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabDisputes"></button>
+          <button type="button" data-tab="audit" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabAudit"></button>
+          <button type="button" data-tab="services" class="spine-tab text-left px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer" data-i18n="tabServices"></button>
+        </nav>
+      </div>
+
+      <!-- Spine Footer: Admin Role • RBAC Active -->
+      <div class="hidden lg:block px-4 py-3.5 border-t border-paper/20 pr-5">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-mint border border-ink shrink-0"></span>
+          <span class="font-mono bn-mono text-[11px] leading-snug text-paper/95 font-medium" data-i18n="rbacBadge"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================== OPEN LEDGER PAGE (RIGHT OF SPINE) ===================== -->
+    <div class="flex-1 min-w-0 flex flex-col lg:h-screen lg:overflow-hidden">
+
+      <!-- ===================== TOP LINE ===================== -->
+      <header class="px-6 py-3.5 border-b border-ink flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <!-- Left: Today's Ledger + Date -->
+        <div class="flex items-baseline gap-4 min-w-0">
+          <h1 class="halkhata-title font-condensed text-4xl xl:text-[42px] font-extrabold uppercase tracking-tight leading-none text-ink" data-i18n="topHeading"></h1>
+          <span class="font-mono bn-mono text-xs sm:text-sm text-inkMuted border-l border-ink/30 pl-3.5" data-i18n="topDate"></span>
+        </div>
+
+        <!-- Right: Search, BN | EN, Bell, Avatar, Amber DEMO / SIMULATED DATA -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <!-- Search Input -->
+          <div class="relative w-56 xl:w-72">
+            <svg class="w-3.5 h-3.5 text-inkMuted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              type="search"
+              id="ledgerSearch"
+              class="w-full h-8 pl-8 pr-2.5 bg-slip border border-ink/35 focus:border-ink text-xs text-ink placeholder:text-inkMuted/75 focus:outline-none"
+              data-i18n-placeholder="searchPlaceholder"
+            />
+          </div>
+
+          <!-- BN | EN Toggle -->
+          <button
+            type="button"
+            id="langToggleBtn"
+            class="h-8 px-2.5 font-mono bn-mono text-xs font-semibold border border-ink bg-slip text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink cursor-pointer"
+            aria-label="Toggle language"
+          >
+            <span id="pillBn" class="px-1" data-i18n="langPillBn"></span>
+            <span class="text-ink/35">|</span>
+            <span id="pillEn" class="px-1" data-i18n="langPillEn"></span>
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button
+              type="button"
+              id="bellBtn"
+              class="w-8 h-8 border border-ink/40 hover:border-ink bg-slip flex items-center justify-center relative cursor-pointer"
+              aria-label="Notifications"
+              aria-expanded="false"
+            >
+              <svg class="w-4 h-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span id="bellDot" class="w-1.5 h-1.5 bg-halkhata absolute top-1.5 right-1.5"></span>
+            </button>
+            <div id="bellMenu" class="hidden absolute right-0 mt-1.5 w-72 bg-slip border border-ink p-3.5 z-40 text-xs space-y-2.5">
+              <div class="flex items-center justify-between pb-2 border-b rule-hairline">
+                <span class="font-mono bn-mono font-semibold text-ink" data-i18n="notifHeading"></span>
+                <button type="button" id="clearBellBtn" class="underline text-inkMuted hover:text-ink cursor-pointer" data-i18n="notifClear"></button>
+              </div>
+              <p class="text-ink" data-i18n="notifItem1"></p>
+              <p class="text-inkMuted pt-2 border-t rule-hairline" data-i18n="notifItem2"></p>
+            </div>
+          </div>
+
+          <!-- Avatar -->
+          <button
+            type="button"
+            id="avatarBtn"
+            class="h-8 px-2.5 border border-ink bg-ink text-paper font-mono bn-mono text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            data-i18n="avatarInitials"
+          ></button>
+
+          <!-- Amber DEMO / SIMULATED DATA Label -->
+          <span
+            class="h-8 px-3 bg-amberWarn border border-ink text-ink font-mono bn-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center"
+            data-i18n="demoBadge"
+          ></span>
+        </div>
+      </header>
+
+      <!-- ===================== SUMMARY STRIP (4 LARGE FIGURES ON ONE RULED LINE + TINY INK SPARKLINES) ===================== -->
+      <section aria-label="Ledger Summary" class="grid grid-cols-2 lg:grid-cols-4 border-b border-ink shrink-0">
+        <!-- Metric 1: 128 Total Users -->
+        <div class="px-6 py-4 border-r border-b lg:border-b-0 rule-hairline flex items-end justify-between gap-3">
+          <div>
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted" data-i18n="kpi1Label"></p>
+            <p class="font-mono text-3xl xl:text-[36px] font-semibold leading-none text-ink tabular-nums mt-1.5" data-i18n="kpi1Val"></p>
+          </div>
+          <svg class="w-16 h-7 shrink-0" viewBox="0 0 64 28" fill="none" aria-hidden="true">
+            <polyline points="2,24 12,21 22,19 32,14 42,15 52,8 62,4" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="62" cy="4" r="2" fill="#111111" />
+          </svg>
+        </div>
+
+        <!-- Metric 2: 24 Active Contracts -->
+        <div class="px-6 py-4 lg:border-r border-b lg:border-b-0 rule-hairline flex items-end justify-between gap-3">
+          <div>
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted" data-i18n="kpi2Label"></p>
+            <p class="font-mono text-3xl xl:text-[36px] font-semibold leading-none text-ink tabular-nums mt-1.5" data-i18n="kpi2Val"></p>
+          </div>
+          <svg class="w-16 h-7 shrink-0" viewBox="0 0 64 28" fill="none" aria-hidden="true">
+            <polyline points="2,20 12,18 22,22 32,15 42,12 52,13 62,7" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="62" cy="7" r="2" fill="#111111" />
+          </svg>
+        </div>
+
+        <!-- Metric 3: ৳4,85,000 Demo Ledger Volume -->
+        <div class="px-5 py-4 border-r rule-hairline flex items-end justify-between gap-2 overflow-hidden">
+          <div class="min-w-0">
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted truncate" data-i18n="kpi3Label"></p>
+            <p class="font-mono text-xl xl:text-[28px] font-semibold leading-none text-ink tabular-nums mt-1.5" data-i18n="kpi3Val"></p>
+          </div>
+          <svg class="w-12 xl:w-14 h-7 shrink-0" viewBox="0 0 64 28" fill="none" aria-hidden="true">
+            <polyline points="2,25 14,22 24,16 34,17 44,10 54,9 62,3" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="62" cy="3" r="2" fill="#111111" />
+          </svg>
+        </div>
+
+        <!-- Metric 4: 6 Pending Approvals -->
+        <div class="px-6 py-4 flex items-end justify-between gap-3">
+          <div>
+            <p class="font-mono bn-mono text-[11px] uppercase tracking-wider text-inkMuted" data-i18n="kpi4Label"></p>
+            <p class="font-mono text-3xl xl:text-[36px] font-semibold leading-none text-ink tabular-nums mt-1.5" data-i18n="kpi4Val"></p>
+          </div>
+          <svg class="w-16 h-7 shrink-0" viewBox="0 0 64 28" fill="none" aria-hidden="true">
+            <polyline points="2,12 12,16 22,10 32,18 42,14 52,19 62,15" stroke="#A8231C" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="62" cy="15" r="2" fill="#A8231C" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- ===================== SERVICES SWITCHBOARD STRIP + ROUND MINT BUTTON ===================== -->
+      <section aria-label="Services Switchboard" class="px-6 py-2.5 border-b border-ink bg-slip/60 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-1.5 font-mono bn-mono text-xs">
+          <span class="text-[10px] uppercase tracking-[0.16em] text-inkMuted font-semibold" data-i18n="switchboardLabel"></span>
+
+          <span class="inline-flex items-center gap-2 text-ink">
+            <span class="w-2.5 h-2.5 rounded-full bg-mint border border-ink shrink-0"></span>
+            <span class="font-mono">backend :5000</span>
+            <span class="text-inkMuted" data-i18n="statusOnline"></span>
+          </span>
+
+          <span class="inline-flex items-center gap-2 text-ink">
+            <span class="w-2.5 h-2.5 rounded-full bg-mint border border-ink shrink-0"></span>
+            <span class="font-mono">pdf-service :4001</span>
+            <span class="text-inkMuted" data-i18n="statusOnline"></span>
+          </span>
+
+          <span class="inline-flex items-center gap-2 text-ink">
+            <span class="w-2.5 h-2.5 rounded-full bg-mint border border-ink shrink-0"></span>
+            <span class="font-mono">reminder-service :4002</span>
+            <span class="text-inkMuted" data-i18n="statusOnline"></span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="reminderFeedback" class="hidden font-mono bn-mono text-[11px] font-semibold text-halkhata"></span>
+          <button
+            type="button"
+            id="runReminderBtn"
+            class="btn-mint-round px-4 py-1.5 rounded-full text-xs font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink cursor-pointer"
+            data-i18n="btnRunReminder"
+          ></button>
+        </div>
+      </section>
+
+      <!-- ===================== MAIN OPEN LEDGER WORKSPACE (70% AUDIT LOG / 30% QUICK ACTION QUEUE) ===================== -->
+      <main id="overviewWorkspace" class="flex-1 min-h-0 flex flex-col lg:flex-row">
+
+        <!-- LEFT 70%: APPEND-ONLY AUDIT LOG WITH RED MARGIN LINE -->
+        <section class="w-full lg:w-[70%] lg:border-r border-ink flex flex-col min-h-0">
+          <!-- Section Header -->
+          <div class="px-6 py-3.5 border-b border-ink flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3">
+              <h2 class="halkhata-heading font-condensed text-2xl font-extrabold uppercase tracking-tight text-ink" data-i18n="auditHeading"></h2>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 border border-ink/40 font-mono bn-mono text-[10px] uppercase tracking-wider text-ink">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span data-i18n="immutableLabel"></span>
+              </span>
+            </div>
+            <span class="font-mono bn-mono text-[11px] text-inkMuted" data-i18n="auditLedgerRef"></span>
+          </div>
+
+          <!-- Ruled Ledger Table with Halkhata Red Margin Line -->
+          <div class="flex-1 min-h-0 overflow-y-auto px-6 py-2">
+            <div class="ledger-margin-rule pl-5">
+              <!-- Column Headers -->
+              <div class="grid grid-cols-12 py-2.5 border-b border-ink font-mono bn-mono text-[11px] font-semibold uppercase tracking-widest text-inkMuted">
+                <div class="col-span-3" data-i18n="colTime"></div>
+                <div class="col-span-2" data-i18n="colActor"></div>
+                <div class="col-span-4" data-i18n="colAction"></div>
+                <div class="col-span-3 text-right" data-i18n="colContract"></div>
+              </div>
+
+              <!-- Audit Log Rows (Rendered dynamically from translations + state) -->
+              <div id="auditLogRows" class="divide-y rule-hairline"></div>
+              <p id="auditEmptyMsg" class="hidden py-6 text-xs text-inkMuted font-mono bn-mono" data-i18n="auditEmpty"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT 30%: QUICK ACTION QUEUE (TWO PAPER SLIPS CLIPPED TO THE PAGE) -->
+        <aside class="w-full lg:w-[30%] flex flex-col min-h-0 border-t lg:border-t-0 border-ink bg-paper/50">
+          <div class="px-5 py-3.5 border-b border-ink flex items-center justify-between gap-2 shrink-0">
+            <h2 class="halkhata-heading font-condensed text-xl xl:text-2xl font-extrabold uppercase tracking-tight text-ink whitespace-nowrap" data-i18n="queueHeading"></h2>
+            <span class="font-mono bn-mono text-[11px] font-semibold text-halkhata shrink-0" data-i18n="queueCount"></span>
+          </div>
+
+          <div class="p-5 space-y-5 flex-1 min-h-0 overflow-y-auto">
+            <!-- Paper Slip 1: Identity Verification • Pending -->
+            <article class="relative bg-slip border border-ink p-4 pt-5">
+              <!-- Minimalist Flat Paperclip SVG -->
+              <svg class="w-5 h-8 text-ink absolute -top-3.5 right-5" viewBox="0 0 20 36" fill="none" aria-hidden="true">
+                <path d="M6 12V27C6 30.5 14 30.5 14 27V7C14 3 4 3 4 7V24" stroke="#111111" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b rule-hairline">
+                <span class="font-mono bn-mono text-[10px] uppercase tracking-widest text-inkMuted" data-i18n="slip1Tag"></span>
+                <span id="slip1StatusPill" class="px-2 py-0.5 bg-amberWarn border border-ink font-mono bn-mono text-[10px] font-bold uppercase text-ink" data-i18n="slip1Status"></span>
+              </div>
+
+              <h3 class="halkhata-heading text-base font-bold text-ink mt-3" data-i18n="slip1Title"></h3>
+              <p class="text-xs text-inkMuted mt-1 leading-relaxed" data-i18n="slip1Desc"></p>
+
+              <div class="mt-4 pt-3 border-t border-dashed border-ink/25 flex items-center justify-between">
+                <span class="font-mono text-[11px] text-inkMuted" data-i18n="slip1Meta"></span>
+                <button
+                  type="button"
+                  data-open-slip="verify"
+                  class="btn-slip-action px-3.5 py-1 font-mono bn-mono text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                  data-i18n="btnReview"
+                ></button>
+              </div>
+            </article>
+
+            <!-- Paper Slip 2: Dispute • SC-2026-098 -->
+            <article class="relative bg-slip border border-ink p-4 pt-5">
+              <!-- Minimalist Flat Paperclip SVG -->
+              <svg class="w-5 h-8 text-ink absolute -top-3.5 right-5" viewBox="0 0 20 36" fill="none" aria-hidden="true">
+                <path d="M6 12V27C6 30.5 14 30.5 14 27V7C14 3 4 3 4 7V24" stroke="#111111" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b rule-hairline">
+                <span class="font-mono text-[11px] font-semibold text-halkhata">SC-2026-098</span>
+                <span class="px-2 py-0.5 border border-halkhata text-halkhata font-mono bn-mono text-[10px] font-bold uppercase" data-i18n="slip2Status"></span>
+              </div>
+
+              <h3 class="halkhata-heading text-base font-bold text-ink mt-3" data-i18n="slip2Title"></h3>
+              <p class="text-xs text-inkMuted mt-1 leading-relaxed" data-i18n="slip2Desc"></p>
+
+              <div class="mt-4 pt-3 border-t border-dashed border-ink/25 flex items-center justify-between">
+                <span class="font-mono bn-mono text-[11px] text-inkMuted" data-i18n="slip2Meta"></span>
+                <button
+                  type="button"
+                  data-open-slip="dispute"
+                  class="btn-slip-action px-3.5 py-1 font-mono bn-mono text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                  data-i18n="btnView"
+                ></button>
+              </div>
+            </article>
+          </div>
+        </aside>
+      </main>
+
+      <!-- ===================== SECONDARY INDEX TAB VIEW ===================== -->
+      <section id="secondaryView" class="hidden flex-1 min-h-0 p-6 overflow-y-auto">
+        <div class="max-w-3xl border border-ink bg-slip p-6 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b rule-hairline">
+            <h2 id="secondaryTitle" class="halkhata-heading font-condensed text-3xl font-extrabold uppercase text-ink"></h2>
+            <button
+              type="button"
+              id="returnOverviewBtn"
+              class="btn-slip-action px-3.5 py-1.5 font-mono bn-mono text-xs font-semibold cursor-pointer"
+              data-i18n="btnBackOverview"
+            ></button>
+          </div>
+          <p id="secondaryBody" class="text-sm text-inkMuted leading-relaxed"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== FLAT LEDGER MODAL (SLIP REVIEW / DISPUTE VIEW) ===================== -->
+  <div
+    id="slipModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/55"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="slipModalTitle"
+  >
+    <div class="w-full max-w-md bg-slip border border-ink p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b rule-hairline">
+        <div>
+          <p id="slipModalTag" class="font-mono bn-mono text-[10px] uppercase tracking-widest text-halkhata"></p>
+          <h3 id="slipModalTitle" class="halkhata-heading font-condensed text-2xl font-extrabold uppercase text-ink mt-1"></h3>
+        </div>
+        <button
+          type="button"
+          id="closeSlipModalBtn"
+          class="font-mono bn-mono text-xs border border-ink px-2 py-0.5 hover:bg-ink hover:text-paper cursor-pointer"
+          data-i18n="btnClose"
+        ></button>
+      </div>
+      <p id="slipModalBody" class="text-sm text-inkMuted leading-relaxed"></p>
+      <div class="pt-2 flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          id="slipSecondaryBtn"
+          class="btn-slip-action px-4 py-1.5 text-xs font-semibold cursor-pointer"
+          data-i18n="btnClose"
+        ></button>
+        <button
+          type="button"
+          id="slipPrimaryBtn"
+          class="btn-mint-round px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer"
+          data-i18n="btnApproveDemo"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CENTRALIZED TRANSLATIONS (ZERO HARDCODED STRINGS IN MARKUP) ===================== -->
+  <script id="halkhata-translations">
+    window.HALKHATA_TRANSLATIONS = {
+      en: {
+        pageTitle: "SmartChukti — Today's Ledger (Admin)",
+        brandName: 'SmartChukti',
+        spineSubtitle: 'DIGITAL HALKHATA',
+        mobileIndexBtn: 'INDEX',
+
+        tabOverview: 'Overview',
+        tabUsers: 'Users',
+        tabContracts: 'Contracts',
+        tabTransactions: 'Transactions (Demo Ledger)',
+        tabVerification: 'Verification Queue',
+        tabDisputes: 'Disputes',
+        tabAudit: 'Audit Logs',
+        tabServices: 'Services Monitor',
+        rbacBadge: 'Admin Role • RBAC Active',
+
+        topHeading: "Today's Ledger",
+        topDate: '29 December 2026',
+        searchPlaceholder: 'Search contracts, users, TrxID...',
+        langPillBn: 'BN',
+        langPillEn: 'EN',
+        avatarInitials: 'AD',
+        demoBadge: 'DEMO / SIMULATED DATA',
+
+        notifHeading: 'Admin Alerts',
+        notifClear: 'Clear',
+        notifItem1: 'Reminder dispatched for SC-2026-101 at 09:00.',
+        notifItem2: 'Dispute slip SC-2026-098 awaiting admin view.',
+
+        kpi1Label: 'Total Users',
+        kpi1Val: '128',
+        kpi2Label: 'Active Contracts',
+        kpi2Val: '24',
+        kpi3Label: 'Demo Ledger Volume',
+        kpi3Val: '৳4,85,000',
+        kpi4Label: 'Pending Approvals',
+        kpi4Val: '6',
+
+        switchboardLabel: 'SERVICES',
+        statusOnline: 'online',
+        btnRunReminder: 'Run Reminder Check Now',
+        reminderDoneMsg: 'Check complete • 1 entry appended',
+
+        auditHeading: 'Append-Only Audit Log',
+        immutableLabel: 'Immutable',
+        auditLedgerRef: 'LEDGER PAGE 01 • SC-2026-101',
+        colTime: 'Time',
+        colActor: 'Actor',
+        colAction: 'Action',
+        colContract: 'Contract',
+        auditEmpty: 'No matching ledger entries.',
+
+        actorSystem: 'System',
+        actorFreelancer: 'Freelancer',
+        actorClient: 'Client',
+        actReminder: 'Reminder Sent',
+        actProof: 'Proof Submitted',
+        actApproved: 'Milestone Approved',
+        actPdf: 'PDF Generated',
+
+        queueHeading: 'Quick Action Queue',
+        queueCount: '02 SLIPS',
+        slip1Tag: 'QUEUE SLIP #01',
+        slip1Status: 'Pending',
+        slip1StatusDone: 'Approved',
+        slip1Title: 'Identity Verification • Pending',
+        slip1Desc: 'National ID and profile check queued for new freelancer onboarding.',
+        slip1Meta: 'TrxID: SIM-8841',
+        btnReview: 'Review',
+
+        slip2Status: 'OPEN',
+        slip2Title: 'Dispute • SC-2026-098',
+        slip2Desc: 'Revision scope mismatch flagged by client after second milestone delivery.',
+        slip2Meta: '29 Dec • 08:20',
+        btnView: 'View',
+
+        btnBackOverview: 'Back to Overview',
+        btnClose: 'Close',
+        btnApproveDemo: 'Mark Reviewed (Demo)',
+
+        modalVerify: {
+          tag: 'IDENTITY VERIFICATION',
+          title: 'Identity Verification • Pending',
+          body: 'Simulated KYC review slip for freelancer onboarding (TrxID: SIM-8841). Approving here updates the demo badge only.',
+        },
+        modalDispute: {
+          tag: 'DISPUTE RECORD',
+          title: 'Dispute • SC-2026-098',
+          body: 'Client requested additional revision clarity on milestone 02 of SC-2026-098. Both parties have timestamped proofs attached in the immutable log.',
+        },
+        secondaryPages: {
+          users: {
+            title: 'Users Directory',
+            body: '128 registered demo accounts (86 freelancers, 42 clients) under active RBAC administration.',
+          },
+          contracts: {
+            title: 'Contracts Register',
+            body: '24 active zero-commission contracts recorded in the simulated ledger, including SC-2026-101 and SC-2026-098.',
+          },
+          transactions: {
+            title: 'Transactions (Demo Ledger)',
+            body: '৳4,85,000 total simulated ledger volume across direct BDT settlements. Demo only — no real funds are held.',
+          },
+          verification: {
+            title: 'Verification Queue',
+            body: '1 identity verification slip currently pending admin review (TrxID: SIM-8841).',
+          },
+          disputes: {
+            title: 'Disputes Register',
+            body: '1 open dispute record: SC-2026-098. All attached milestone proofs remain immutable.',
+          },
+          audit: {
+            title: 'Audit Logs Archive',
+            body: 'Append-only chronological record of all System, Freelancer, and Client events.',
+          },
+          services: {
+            title: 'Services Monitor',
+            body: 'All three services healthy: backend :5000 online, pdf-service :4001 online, reminder-service :4002 online.',
+          },
+        },
+      },
+
+      bn: {
+        pageTitle: 'SmartChukti — আজকের খাতা (অ্যাডমিন)',
+        brandName: 'SmartChukti',
+        spineSubtitle: 'ডিজিটাল হালখাতা',
+        mobileIndexBtn: 'সূচিপত্র',
+
+        tabOverview: 'সারসংক্ষেপ',
+        tabUsers: 'ব্যবহারকারী',
+        tabContracts: 'চুক্তিসমূহ',
+        tabTransactions: 'লেনদেন (ডেমো খাতা)',
+        tabVerification: 'যাচাইকরণ তালিকা',
+        tabDisputes: 'বিরোধ নিষ্পত্তি',
+        tabAudit: 'অডিট লগ',
+        tabServices: 'সার্ভিস মনিটর',
+        rbacBadge: 'অ্যাডমিন ভূমিকা • RBAC সক্রিয়',
+
+        topHeading: 'আজকের খাতা',
+        topDate: '২৯ ডিসেম্বর ২০২৬',
+        searchPlaceholder: 'চুক্তি, ব্যবহারকারী, TrxID খুঁজুন...',
+        langPillBn: 'বাংলা',
+        langPillEn: 'ইংরেজি',
+        avatarInitials: 'অ্যাড',
+        demoBadge: 'ডেমো / সিমুলেটেড তথ্য',
+
+        notifHeading: 'অ্যাডমিন বার্তা',
+        notifClear: 'মুছুন',
+        notifItem1: 'সকাল ০৯:০০-এ SC-2026-101 এর রিমাইন্ডার পাঠানো হয়েছে।',
+        notifItem2: 'বিরোধের নথি SC-2026-098 পর্যালোচনার অপেক্ষায় আছে।',
+
+        kpi1Label: 'মোট ব্যবহারকারী',
+        kpi1Val: '১২৮',
+        kpi2Label: 'সক্রিয় চুক্তি',
+        kpi2Val: '২৪',
+        kpi3Label: 'ডেমো লেজার পরিমাণ',
+        kpi3Val: '৳৪,৮৫,০০০',
+        kpi4Label: 'অপেক্ষমাণ অনুমোদন',
+        kpi4Val: '৬',
+
+        switchboardLabel: 'সার্ভিসসমূহ',
+        statusOnline: 'অনলাইন',
+        btnRunReminder: 'এখনই রিমাইন্ডার যাচাই করুন',
+        reminderDoneMsg: 'যাচাই সম্পন্ন • ১টি নতুন এন্ট্রি যুক্ত হয়েছে',
+
+        auditHeading: 'অ্যাপেন্ড-অনলি অডিট লগ',
+        immutableLabel: 'অপরিবর্তনীয়',
+        auditLedgerRef: 'খাতার পাতা ০১ • SC-2026-101',
+        colTime: 'সময়',
+        colActor: 'পক্ষ',
+        colAction: 'কার্যক্রম',
+        colContract: 'চুক্তি',
+        auditEmpty: 'খোঁজার সাথে মিলে এমন কোনো এন্ট্রি নেই।',
+
+        actorSystem: 'সিস্টেম',
+        actorFreelancer: 'ফ্রিল্যান্সার',
+        actorClient: 'ক্লায়েন্ট',
+        actReminder: 'রিমাইন্ডার পাঠানো',
+        actProof: 'প্রমাণ জমা',
+        actApproved: 'মাইলস্টোন অনুমোদিত',
+        actPdf: 'PDF তৈরি',
+
+        queueHeading: 'দ্রুত কার্যক্রম তালিকা',
+        queueCount: '০২টি স্লিপ',
+        slip1Tag: 'তালিকা স্লিপ #০১',
+        slip1Status: 'অপেক্ষমাণ',
+        slip1StatusDone: 'অনুমোদিত',
+        slip1Title: 'পরিচয় যাচাইকরণ • অপেক্ষমাণ',
+        slip1Desc: 'নতুন ফ্রিল্যান্সারের পরিচয়পত্র ও প্রোফাইল যাচাইয়ের জন্য জমা রয়েছে।',
+        slip1Meta: 'TrxID: SIM-8841',
+        btnReview: 'পর্যালোচনা',
+
+        slip2Status: 'চলমান',
+        slip2Title: 'বিরোধ • SC-2026-098',
+        slip2Desc: 'দ্বিতীয় মাইলস্টোন ডেলিভারির পর ক্লায়েন্ট সংশোধনের বিষয়টি তুলে ধরেছেন।',
+        slip2Meta: '২৯ ডিসে • ০৮:২০',
+        btnView: 'দেখুন',
+
+        btnBackOverview: 'সারসংক্ষেপে ফিরুন',
+        btnClose: 'বন্ধ',
+        btnApproveDemo: 'যাচাইকৃত চিহ্নিত করুন (ডেমো)',
+
+        modalVerify: {
+          tag: 'পরিচয় যাচাইকরণ',
+          title: 'পরিচয় যাচাইকরণ • অপেক্ষমাণ',
+          body: 'নতুন ফ্রিল্যান্সারের সিমুলেটেড যাচাইকরণ স্লিপ (TrxID: SIM-8841)। এখানে অনুমোদন করলে কেবল ডেমো অবস্থা পরিবর্তিত হবে।',
+        },
+        modalDispute: {
+          tag: 'বিরোধের নথি',
+          title: 'বিরোধ • SC-2026-098',
+          body: 'SC-2026-098 চুক্তির দ্বিতীয় ধাপে ক্লায়েন্ট অতিরিক্ত স্পষ্টতা চেয়েছেন। উভয় পক্ষের সময়সহ প্রমাণ অপরিবর্তনীয় লগে সংরক্ষিত আছে।',
+        },
+        secondaryPages: {
+          users: {
+            title: 'ব্যবহারকারী তালিকা',
+            body: 'RBAC ব্যবস্থাপনার অধীনে মোট ১২৮টি ডেমো অ্যাকাউন্ট নিবন্ধিত রয়েছে (৮৬ জন ফ্রিল্যান্সার, ৪২ জন ক্লায়েন্ট)।',
+          },
+          contracts: {
+            title: 'চুক্তি নিবন্ধন খাতা',
+            body: 'সিমুলেটেড খাতায় SC-2026-101 ও SC-2026-098 সহ মোট ২৪টি ০% কমিশন চুক্তি সক্রিয় আছে।',
+          },
+          transactions: {
+            title: 'লেনদেন (ডেমো খাতা)',
+            body: 'সরাসরি ৳ লেনদেনে মোট সিমুলেটেড পরিমাণ ৳৪,৮৫,০০০। এটি কেবল ডেমো—কোনো আসল অর্থ জমা রাখা হয় না।',
+          },
+          verification: {
+            title: 'যাচাইকরণ তালিকা',
+            body: 'বর্তমানে ১টি পরিচয় যাচাইকরণ স্লিপ অ্যাডমিন পর্যালোচনার অপেক্ষায় আছে (TrxID: SIM-8841)।',
+          },
+          disputes: {
+            title: 'বিরোধ নিষ্পত্তি খাতা',
+            body: 'বর্তমানে ১টি বিরোধ চলমান আছে: SC-2026-098। সংযুক্ত সকল মাইলস্টোন প্রমাণ অপরিবর্তনীয়।',
+          },
+          audit: {
+            title: 'অডিট লগ সংরক্ষণাগার',
+            body: 'সিস্টেম, ফ্রিল্যান্সার ও ক্লায়েন্টের প্রতিটি কার্যক্রমের ধারাবাহিক অপরিবর্তনীয় রেকর্ড।',
+          },
+          services: {
+            title: 'সার্ভিস মনিটর',
+            body: 'তিনটি সার্ভিসই সচল রয়েছে: backend :5000 অনলাইন, pdf-service :4001 অনলাইন, reminder-service :4002 অনলাইন।',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const translations = window.HALKHATA_TRANSLATIONS;
+      let currentLang = 'en';
+      let currentTab = 'overview';
+      let searchQuery = '';
+      let activeSlipKey = null;
+      let verifyApproved = false;
+
+      // Exact initial 5 audit log rows (all SC-2026-101)
+      const auditEntries = [
+        { timeEn: '29 Dec 09:00', timeBn: '২৯ ডিসে ০৯:০০', actorKey: 'actorSystem', actionKey: 'actReminder', approved: false, contract: 'SC-2026-101' },
+        { timeEn: '22 Dec 16:40', timeBn: '২২ ডিসে ১৬:৪০', actorKey: 'actorFreelancer', actionKey: 'actProof', approved: false, contract: 'SC-2026-101' },
+        { timeEn: '20 Dec 11:15', timeBn: '২০ ডিসে ১১:১৫', actorKey: 'actorClient', actionKey: 'actApproved', approved: true, contract: 'SC-2026-101' },
+        { timeEn: '18 Dec 14:05', timeBn: '১৮ ডিসে ১৪:০৫', actorKey: 'actorFreelancer', actionKey: 'actProof', approved: false, contract: 'SC-2026-101' },
+        { timeEn: '02 Dec 10:30', timeBn: '০২ ডিসে ১০:৩০', actorKey: 'actorSystem', actionKey: 'actPdf', approved: false, contract: 'SC-2026-101' },
+      ];
+
+      const langToggleBtn = document.getElementById('langToggleBtn');
+      const pillBn = document.getElementById('pillBn');
+      const pillEn = document.getElementById('pillEn');
+      const ledgerSearch = document.getElementById('ledgerSearch');
+      const auditLogRows = document.getElementById('auditLogRows');
+      const auditEmptyMsg = document.getElementById('auditEmptyMsg');
+      const runReminderBtn = document.getElementById('runReminderBtn');
+      const reminderFeedback = document.getElementById('reminderFeedback');
+
+      const spineToggleBtn = document.getElementById('spineToggleBtn');
+      const spineNav = document.getElementById('spineNav');
+      const overviewWorkspace = document.getElementById('overviewWorkspace');
+      const secondaryView = document.getElementById('secondaryView');
+      const secondaryTitle = document.getElementById('secondaryTitle');
+      const secondaryBody = document.getElementById('secondaryBody');
+      const returnOverviewBtn = document.getElementById('returnOverviewBtn');
+
+      const bellBtn = document.getElementById('bellBtn');
+      const bellMenu = document.getElementById('bellMenu');
+      const bellDot = document.getElementById('bellDot');
+      const clearBellBtn = document.getElementById('clearBellBtn');
+      const avatarBtn = document.getElementById('avatarBtn');
+
+      const slipModal = document.getElementById('slipModal');
+      const slipModalTag = document.getElementById('slipModalTag');
+      const slipModalTitle = document.getElementById('slipModalTitle');
+      const slipModalBody = document.getElementById('slipModalBody');
+      const closeSlipModalBtn = document.getElementById('closeSlipModalBtn');
+      const slipSecondaryBtn = document.getElementById('slipSecondaryBtn');
+      const slipPrimaryBtn = document.getElementById('slipPrimaryBtn');
+      const slip1StatusPill = document.getElementById('slip1StatusPill');
+
+      function renderAuditRows() {
+        const t = translations[currentLang];
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = auditEntries.filter((row) => {
+          if (!q) return true;
+          const timeStr = currentLang === 'bn' ? row.timeBn : row.timeEn;
+          const hay = [timeStr, t[row.actorKey], t[row.actionKey], row.contract].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        auditEmptyMsg.classList.toggle('hidden', filtered.length > 0);
+
+        auditLogRows.innerHTML = filtered
+          .map((row) => {
+            const timeStr = currentLang === 'bn' ? row.timeBn : row.timeEn;
+            const actorStr = t[row.actorKey];
+            const actionStr = t[row.actionKey];
+            const stampClass = row.approved ? 'stamp-approved' : 'stamp-outline';
+            return `
+              <div class="grid grid-cols-12 items-center py-4 text-xs sm:text-sm">
+                <div class="col-span-3 font-mono bn-mono text-inkMuted tabular-nums">${timeStr}</div>
+                <div class="col-span-2 font-medium text-ink">${actorStr}</div>
+                <div class="col-span-4"><span class="${stampClass}">${actionStr}</span></div>
+                <div class="col-span-3 text-right font-mono font-semibold text-ink">${row.contract}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.spine-tab').forEach((btn) => {
+          const active = btn.getAttribute('data-tab') === currentTab;
+          if (active) {
+            btn.className = 'spine-tab text-left px-3 py-2 text-[13px] font-bold bg-paper text-ink border-y border-l border-ink cursor-pointer';
+          } else {
+            btn.className = 'spine-tab text-left px-3 py-2 text-[13px] font-medium text-paper/85 hover:bg-halkhataDark hover:text-paper cursor-pointer';
+          }
+        });
+
+        if (currentTab === 'overview') {
+          overviewWorkspace.classList.remove('hidden');
+          secondaryView.classList.add('hidden');
+        } else {
+          overviewWorkspace.classList.add('hidden');
+          secondaryView.classList.remove('hidden');
+          const info = translations[currentLang].secondaryPages[currentTab];
+          if (info) {
+            secondaryTitle.textContent = info.title;
+            secondaryBody.textContent = info.body;
+          }
+        }
+      }
+
+      function renderSlip1Status() {
+        const t = translations[currentLang];
+        if (verifyApproved) {
+          slip1StatusPill.textContent = t.slip1StatusDone;
+          slip1StatusPill.className = 'px-2 py-0.5 bg-mint border border-ink font-mono bn-mono text-[10px] font-bold uppercase text-ink';
+        } else {
+          slip1StatusPill.textContent = t.slip1Status;
+          slip1StatusPill.className = 'px-2 py-0.5 bg-amberWarn border border-ink font-mono bn-mono text-[10px] font-bold uppercase text-ink';
+        }
+      }
+
+      function renderModal() {
+        if (!activeSlipKey) return;
+        const t = translations[currentLang];
+        const data = activeSlipKey === 'verify' ? t.modalVerify : t.modalDispute;
+        slipModalTag.textContent = data.tag;
+        slipModalTitle.textContent = data.title;
+        slipModalBody.textContent = data.body;
+        slipPrimaryBtn.classList.toggle('hidden', activeSlipKey !== 'verify');
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        const t = translations[lang];
+
+        document.documentElement.lang = lang;
+        document.title = t.pageTitle;
+        document.body.classList.toggle('lang-bn', lang === 'bn');
+        document.body.classList.toggle('lang-en', lang === 'en');
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key] !== undefined) {
+            el.textContent = t[key];
+          }
+        });
+
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          if (t[key] !== undefined) {
+            el.setAttribute('placeholder', t[key]);
+          }
+        });
+
+        if (lang === 'en') {
+          pillEn.classList.add('bg-ink', 'text-paper');
+          pillBn.classList.remove('bg-ink', 'text-paper');
+        } else {
+          pillBn.classList.add('bg-ink', 'text-paper');
+          pillEn.classList.remove('bg-ink', 'text-paper');
+        }
+
+        renderAuditRows();
+        renderTabs();
+        renderSlip1Status();
+        renderModal();
+      }
+
+      // Events
+      langToggleBtn.addEventListener('click', () => {
+        applyLanguage(currentLang === 'en' ? 'bn' : 'en');
+      });
+
+      ledgerSearch.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        if (currentTab !== 'overview') {
+          currentTab = 'overview';
+          renderTabs();
+        }
+        renderAuditRows();
+      });
+
+      document.querySelectorAll('.spine-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTab = btn.getAttribute('data-tab');
+          renderTabs();
+          if (window.innerWidth < 1024) {
+            spineNav.classList.add('hidden');
+            spineToggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      returnOverviewBtn.addEventListener('click', () => {
+        currentTab = 'overview';
+        renderTabs();
+      });
+
+      spineToggleBtn.addEventListener('click', () => {
+        const isOpen = !spineNav.classList.contains('hidden');
+        spineNav.classList.toggle('hidden', isOpen);
+        spineNav.classList.toggle('flex', !isOpen);
+        spineToggleBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+
+      runReminderBtn.addEventListener('click', () => {
+        auditEntries.unshift({
+          timeEn: '29 Dec 09:13',
+          timeBn: '২৯ ডিসে ০৯:১৩',
+          actorKey: 'actorSystem',
+          actionKey: 'actReminder',
+          approved: false,
+          contract: 'SC-2026-101',
+        });
+        if (auditEntries.length > 7) auditEntries.pop();
+        if (currentTab !== 'overview') {
+          currentTab = 'overview';
+          renderTabs();
+        }
+        renderAuditRows();
+        reminderFeedback.textContent = translations[currentLang].reminderDoneMsg;
+        reminderFeedback.classList.remove('hidden');
+        setTimeout(() => {
+          reminderFeedback.classList.add('hidden');
+        }, 3000);
+      });
+
+      bellBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = !bellMenu.classList.contains('hidden');
+        bellMenu.classList.toggle('hidden', open);
+        bellBtn.setAttribute('aria-expanded', String(!open));
+      });
+
+      clearBellBtn.addEventListener('click', () => {
+        bellDot.classList.add('hidden');
+        bellMenu.classList.add('hidden');
+        bellBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      avatarBtn.addEventListener('click', () => {
+        currentTab = 'users';
+        renderTabs();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!bellMenu.contains(e.target) && !bellBtn.contains(e.target)) {
+          bellMenu.classList.add('hidden');
+          bellBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      function openSlipModal(key) {
+        activeSlipKey = key;
+        renderModal();
+        slipModal.classList.remove('hidden');
+        slipModal.classList.add('flex');
+        closeSlipModalBtn.focus();
+      }
+
+      function closeSlipModal() {
+        activeSlipKey = null;
+        slipModal.classList.add('hidden');
+        slipModal.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-open-slip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openSlipModal(btn.getAttribute('data-open-slip'));
+        });
+      });
+
+      closeSlipModalBtn.addEventListener('click', closeSlipModal);
+      slipSecondaryBtn.addEventListener('click', closeSlipModal);
+      slipPrimaryBtn.addEventListener('click', () => {
+        verifyApproved = true;
+        renderSlip1Status();
+        closeSlipModal();
+      });
+
+      slipModal.addEventListener('click', (e) => {
+        if (e.target === slipModal) closeSlipModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (activeSlipKey) closeSlipModal();
+          bellMenu.classList.add('hidden');
+          bellBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Initialize in EN mode (default)
+      applyLanguage('en');
+    })();
+  </script>
+</body>
+</html>
