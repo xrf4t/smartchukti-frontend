@@ -1,5 +1,6 @@
 import { ApiClientError } from '../api/client';
-import type { TranslationDict } from '../i18n/en';
+
+/** @typedef {import('../i18n/en').TranslationDict} TranslationDict */
 
 const GENERIC_MESSAGES = new Set([
   'Please fix the highlighted fields.',
@@ -10,7 +11,12 @@ const GENERIC_MESSAGES = new Set([
   'Not found.',
 ]);
 
-export function formatApiError(err: unknown, t: TranslationDict): string {
+/**
+ * @param {unknown} err
+ * @param {TranslationDict} t
+ * @returns {string}
+ */
+export function formatApiError(err, t) {
   if (err instanceof ApiClientError) {
     const mapped = t.errCodes[err.code];
     const msg = err.message?.trim();
@@ -31,11 +37,21 @@ export function formatApiError(err: unknown, t: TranslationDict): string {
   return t.errCodes.UNKNOWN_ERROR;
 }
 
-export function localizeFieldError(value: string, t: TranslationDict): string {
+/**
+ * @param {string} value
+ * @param {TranslationDict} t
+ * @returns {string}
+ */
+export function localizeFieldError(value, t) {
   return t.fieldErrors[value] || value;
 }
 
-export function localizeRole(role: string | undefined, t: TranslationDict): string {
+/**
+ * @param {string | undefined} role
+ * @param {TranslationDict} t
+ * @returns {string}
+ */
+export function localizeRole(role, t) {
   if (role === 'FREELANCER') return t.roleFreelancer;
   if (role === 'CLIENT') return t.roleClient;
   if (role === 'ADMIN') return t.roleAdmin;
