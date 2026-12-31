@@ -52,22 +52,20 @@ export function sumAmounts(amounts: string[]): string {
   return trySumAmounts(amounts) ?? '';
 }
 
-function formatBangladeshiGrouping(digits: string): string {
-  if (digits.length <= 3) return digits;
-  const lastThree = digits.slice(-3);
-  const remaining = digits.slice(0, -3);
-  const groupedRemaining = remaining.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
-  return `${groupedRemaining},${lastThree}`;
+function formatInternationalGrouping(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-export function formatBDT(amount: string): string {
+export function formatUSD(amount: string): string {
   const paisa = parsePaisa(amount);
   if (paisa === null) return '—';
   const negative = paisa < 0n;
   const abs = negative ? -paisa : paisa;
   const whole = (abs / 100n).toString();
   const frac = abs % 100n;
-  const formattedWhole = formatBangladeshiGrouping(whole);
+  const formattedWhole = formatInternationalGrouping(whole);
   const formattedFrac = frac > 0n ? `.${frac.toString().padStart(2, '0')}` : '';
-  return `${negative ? '-' : ''}৳${formattedWhole}${formattedFrac}`;
+  return `${negative ? '-' : ''}$${formattedWhole}${formattedFrac}`;
 }
+
+export const formatBDT = formatUSD;

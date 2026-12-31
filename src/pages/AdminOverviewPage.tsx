@@ -43,7 +43,7 @@ export function AdminOverviewPage() {
   }, []);
 
   useEffect(() => {
-    document.title = `${t.admNavOverview} — SmartChukti`;
+    document.title = `${t.admNavOverview} — DealLedger`;
   }, [t.admNavOverview]);
 
   useEffect(() => {

@@ -48,7 +48,7 @@ export function ContractDetailPage() {
 
   // Fund modal
   const [fundTarget, setFundTarget] = useState<Milestone | null>(null);
-  const [fundMethod, setFundMethod] = useState('BKASH_DEMO');
+  const [fundMethod, setFundMethod] = useState('STRIPE_DEMO');
   const [fundTrxId, setFundTrxId] = useState('');
   const [fundIdempotencyKey, setFundIdempotencyKey] = useState('');
 
@@ -157,7 +157,7 @@ export function ContractDetailPage() {
 
   useEffect(() => {
     if (contract?.contractNumber) {
-      document.title = `${contract.contractNumber} — SmartChukti`;
+      document.title = `${contract.contractNumber} — DealLedger`;
     }
   }, [contract?.contractNumber]);
 
@@ -281,7 +281,7 @@ export function ContractDetailPage() {
 
   const handleOpenFundModal = (ms: Milestone) => {
     setFundTarget(ms);
-    setFundMethod('BKASH_DEMO');
+    setFundMethod('STRIPE_DEMO');
     setFundTrxId(`DEMO${Date.now().toString().slice(-6)}`);
     setFundIdempotencyKey(createRandomId(`fund-${ms.id}`));
     setModalError(null);
@@ -1003,9 +1003,12 @@ export function ContractDetailPage() {
                 onChange={(e) => setFundMethod(e.target.value)}
                 className="w-full bg-paper border border-ink px-3 py-2 text-sm"
               >
+                <option value="STRIPE_DEMO">STRIPE_DEMO</option>
+                <option value="WISE_DEMO">WISE_DEMO</option>
+                <option value="CARD_DEMO">CARD_DEMO</option>
+                <option value="BANK_WIRE_DEMO">BANK_WIRE_DEMO</option>
                 <option value="BKASH_DEMO">BKASH_DEMO</option>
                 <option value="NAGAD_DEMO">NAGAD_DEMO</option>
-                <option value="BANK_DEMO">BANK_DEMO</option>
               </select>
             </div>
             <div className="space-y-2">

@@ -46,7 +46,7 @@ export function SafetyPage() {
                   {t.safetyBackHome}
                 </Link>
                 <Link
-                  to="/verify/sc-2026-101-verify"
+                  to="/verify/dl-2026-101-verify"
                   className="btn-editorial-mint px-5 py-3 text-sm font-semibold whitespace-nowrap"
                 >
                   {t.safetyVerifyBtn}

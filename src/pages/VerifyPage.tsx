@@ -77,7 +77,7 @@ export function VerifyPage() {
   }, [id]);
 
   useEffect(() => {
-    document.title = `${t.navVerify} — SmartChukti`;
+    document.title = `${t.navVerify} — DealLedger`;
   }, [t.navVerify]);
 
   useEffect(() => {

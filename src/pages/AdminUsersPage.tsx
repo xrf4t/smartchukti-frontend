@@ -35,7 +35,7 @@ export function AdminUsersPage() {
   }, []);
 
   useEffect(() => {
-    document.title = `${t.admNavUsers} — SmartChukti`;
+    document.title = `${t.admNavUsers} — DealLedger`;
   }, [t.admNavUsers]);
 
   useEffect(() => {

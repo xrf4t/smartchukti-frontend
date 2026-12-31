@@ -1,8 +1,8 @@
-# SmartChukti — Frontend (`smartchukti-frontend`)
+# DealLedger — Frontend (`smartchukti-frontend`)
 
-**SmartChukti (ডিজিটাল হালখাতা)** is a Bangla-first bilingual digital contract and milestone tracking ledger for Bangladeshi freelancers and clients.
+**DealLedger (ডিজিটাল হালখাতা)** is a Bangla-first bilingual digital contract and milestone tracking ledger for Bangladeshi freelancers and clients.
 
-> **DEMO / SIMULATED NOTICE:** All payments, ledgers, transactions, and demo logins in this frontend are **simulated**. SmartChukti does not hold real money, act as a bank/escrow service, or connect to real payment, SMS, or AI APIs.
+> **DEMO / SIMULATED NOTICE:** All payments, ledgers, transactions, and demo logins in this frontend are **simulated**. DealLedger does not hold real money, act as a bank/escrow service, or connect to real payment, SMS, or AI APIs.
 
 - **Backend repo:** `smartchukti-backend` *(add GitHub URL here once published)*
 - **Stack:** React 19, Vite, TypeScript, **local** Tailwind CSS v4, **locally bundled** fonts (`@fontsource/*`) — **zero CDN**
@@ -61,7 +61,7 @@ npm run build
 ## Demo Accounts (Mock Mode)
 
 When `VITE_USE_MOCK=true` and `VITE_DEMO_MODE=true`, use the **One-Click Demo Login** panel on `/login`:
-- **Freelancer:** `arif@demo.smartchukti.local` (`SC-2026-101`, `SC-2026-102`)
+- **Freelancer:** `arif@demo.smartchukti.local` (`DL-2026-101`, `DL-2026-102`)
 - **Client:** `client@demo.smartchukti.local`
 - **Admin:** `admin@demo.smartchukti.local`
 

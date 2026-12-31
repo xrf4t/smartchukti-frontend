@@ -35,7 +35,7 @@ export function Footer({ isLanding = false }: FooterProps) {
           <Link to="/safety" className="hover:text-ink">
             {t.navSafety}
           </Link>
-          <Link to="/verify/sc-2026-101-verify" className="hover:text-ink">
+          <Link to="/verify/dl-2026-101-verify" className="hover:text-ink">
             {t.navVerify}
           </Link>
         </div>

@@ -57,7 +57,7 @@ export function Navbar({ isLanding = false }: NavbarProps) {
             {t.navSafety}
           </Link>
           <Link
-            to="/verify/sc-2026-101-verify"
+            to="/verify/dl-2026-101-verify"
             className="hover:underline underline-offset-4 whitespace-nowrap"
           >
             {t.navVerify}

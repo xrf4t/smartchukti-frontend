@@ -30,7 +30,7 @@ export function AdminContractsPage() {
   }, []);
 
   useEffect(() => {
-    document.title = `${t.admNavContracts} — SmartChukti`;
+    document.title = `${t.admNavContracts} — DealLedger`;
   }, [t.admNavContracts]);
 
   useEffect(() => {

@@ -36,7 +36,7 @@ export function NotificationsPage() {
   }, []);
 
   useEffect(() => {
-    document.title = `${t.navNotifications} — SmartChukti`;
+    document.title = `${t.navNotifications} — DealLedger`;
   }, [t.navNotifications]);
 
   useEffect(() => {

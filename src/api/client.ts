@@ -806,7 +806,7 @@ export const api = {
         'CONTRACT_CREATED',
         'Contract',
         created.id,
-        `${created.contractNumber} · ${created.price} BDT`,
+        `${created.contractNumber} · ${created.price} USD`,
       );
       await appendMockNotif(
         created.clientId,
@@ -1212,7 +1212,7 @@ export const api = {
           'MILESTONE_FUNDED',
           'Milestone',
           ms.id,
-          `${contract.contractNumber} · ${ms.title} · ${ms.amount} BDT (${payload.method}/${normalizedTrx})`,
+          `${contract.contractNumber} · ${ms.title} · ${ms.amount} USD (${payload.method}/${normalizedTrx})`,
         );
         await appendMockNotif(
           contract.freelancerId,
@@ -1351,7 +1351,7 @@ export const api = {
           allReleased ? 'CONTRACT_COMPLETED' : 'MILESTONE_RELEASED',
           'Milestone',
           ms.id,
-          `${contract.contractNumber} · ${ms.title} · ${ms.amount} BDT (DEMO)`,
+          `${contract.contractNumber} · ${ms.title} · ${ms.amount} USD (DEMO)`,
         );
         await appendMockNotif(
           contract.freelancerId,
@@ -1468,7 +1468,7 @@ export const api = {
           'MILESTONE_REFUNDED',
           'Milestone',
           ms.id,
-          `${contract.contractNumber} · ${ms.title} · ${ms.amount} BDT (DEMO)`,
+          `${contract.contractNumber} · ${ms.title} · ${ms.amount} USD (DEMO)`,
         );
         await appendMockNotif(
           contract.clientId,
