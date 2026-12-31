@@ -1,6 +1,5 @@
-import type { TranslationDict } from './en';
-
-export const bn: TranslationDict = {
+/** @type {import('./en').TranslationDict} */
+export const bn = {
   pageTitle: 'DealLedger — কাজ দিন। পুরোটা রাখুন। ঝামেলা শূন্য।',
   safetyPageTitle: 'নিরাপত্তা ও যাচাইকরণ — DealLedger',
   brandName: 'DealLedger',
