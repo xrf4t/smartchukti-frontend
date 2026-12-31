@@ -21,8 +21,8 @@ Start: Wed 30 Dec 2026 · Deadline: Sun 3 Jan 2027, 10:00 AM (submit by 9:00 AM)
 - [x] Initialize `smartchukti-frontend` (Vite + React 19 + TypeScript + local Tailwind CSS)
 - [x] Bundle local Bangla & English fonts (no CDN / no Google Fonts)
 - [x] Configure `.gitignore`, `.env.example` (only `VITE_` vars), and `vercel.json` SPA rewrite
-- [ ] Deploy empty shell app to Vercel
-- [ ] Lock `docs/API.md` & state machine with Nayeem
+- [x] Deploy app to Vercel (mock mode live on `xrf4t/smartchukti-frontend`)
+- [x] Align `docs/API.md` & frontend shapes with Nayeem's backend status report (`sign`, `revision`, `verify`, `admin/overview` + separate `/transactions`, `/audit-logs`, `/services-health`)
 - [x] Set up BN/EN translation files and visible `BN | EN` switcher
 - [x] Build core design tokens & reusable UI primitives (Cream `#F7F3EA`, Crimson `#8E1B1B`, Navy `#102B4E`, Ink `#141413`, Mint `#16A37A`, Amber `#F2B84B`)
 - [x] Build single API client (`src/api/client.ts`) with envelope parsing, error code mapping, `sessionStorage` JWT, `401` redirect, and `VITE_USE_MOCK` switch

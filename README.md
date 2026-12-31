@@ -43,17 +43,17 @@ npm run build
 
 ---
 
-## Routes (16 Total)
+## Routes (17 Total)
 
 | Area | Routes | Access |
 | :-- | :-- | :-- |
 | Public | `/`, `/login`, `/register`, `/safety`, `/verify/:id` | Everyone |
 | Freelancer | `/freelancer/dashboard`, `/freelancer/contracts/new`, `/freelancer/contracts/:id`, `/freelancer/payments` | `FREELANCER` |
 | Client | `/client/dashboard`, `/client/contracts/:id`, `/client/payments` | `CLIENT` |
-| Admin | `/admin/overview`, `/admin/users`, `/admin/contracts` | `ADMIN` |
+| Admin | `/admin/overview`, `/admin/users`, `/admin/contracts`, `/admin/contracts/:id` | `ADMIN` |
 | Shared | `/notifications` | Any authenticated role |
 
-- `/freelancer/contracts/:id` and `/client/contracts/:id` share one `ContractDetailPage` component.
+- `/freelancer/contracts/:id`, `/client/contracts/:id`, and read-only `/admin/contracts/:id` share one `ContractDetailPage` component.
 - `/verify/:id` computes SHA-256 **locally in the browser** and never displays names, mobile numbers, or money amounts.
 
 ---
