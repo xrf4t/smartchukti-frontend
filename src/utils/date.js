@@ -36,14 +36,24 @@ const dateFormatters = {
   }),
 };
 
-export function formatDhakaDateTime(iso?: string | null, lang: 'en' | 'bn' = 'en'): string {
+/**
+ * @param {string | null | undefined} [iso]
+ * @param {'en' | 'bn'} [lang]
+ * @returns {string}
+ */
+export function formatDhakaDateTime(iso, lang = 'en') {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
   return dateTimeFormatters[lang].format(date);
 }
 
-export function formatDhakaDate(iso?: string | null, lang: 'en' | 'bn' = 'en'): string {
+/**
+ * @param {string | null | undefined} [iso]
+ * @param {'en' | 'bn'} [lang]
+ * @returns {string}
+ */
+export function formatDhakaDate(iso, lang = 'en') {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
