@@ -1,10 +1,11 @@
 # DealLedger — Frontend (`smartchukti-frontend`)
 
-**DealLedger (ডিজিটাল হালখাতা)** is a Bangla-first bilingual digital contract and milestone tracking ledger for Bangladeshi freelancers and clients.
+**DealLedger** is a bilingual (`EN | BN`) global digital contract and milestone tracking ledger for freelancers and clients using USD (`$`).
 
 > **DEMO / SIMULATED NOTICE:** All payments, ledgers, transactions, and demo logins in this frontend are **simulated**. DealLedger does not hold real money, act as a bank/escrow service, or connect to real payment, SMS, or AI APIs.
 
-- **Backend repo:** `smartchukti-backend` *(add GitHub URL here once published)*
+- **Live Frontend (Vercel):** https://smartchukti-frontend.vercel.app
+- **Backend repo:** https://github.com/mhnayeem4442-hash/smartchukti-backend
 - **Stack:** React 19, Vite, TypeScript, **local** Tailwind CSS v4, **locally bundled** fonts (`@fontsource/*`) — **zero CDN**
 
 ---
